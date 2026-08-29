@@ -1,0 +1,24 @@
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Data & Large Files (Không push data nặng lên Git)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Model Checkpoints (Không push file trọng số quá 100MB)
+checkpoints/*.pt
+checkpoints/*.pth
+
+# Environments & IDEs
+.venv/
+venv/
+.vscode/
+.idea/
+.ipynb_checkpoints/
+
+# OS specific
+.DS_Store

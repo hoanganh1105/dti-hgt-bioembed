@@ -3,20 +3,6 @@ import torch.nn.functional as F
 from torch_geometric.data import HeteroData
 
 def build_dummy_heterodata() -> HeteroData:
-    """
-    Giả lập một đồ thị dị thể (heterogeneous graph) gồm 3 loại node:
-        - "drug"    : 200 node, vector đặc trưng 128 chiều (giả lập fingerprint)
-        - "protein" : 150 node, vector đặc trưng 256 chiều (giả lập sequence embedding)
-        - "disease" : 80  node, vector đặc trưng 64 chiều  (giả lập ontology embedding)
-
-    Và các loại cạnh (edge type) mô phỏng quan hệ sinh học:
-        - ("drug", "binds", "protein")
-        - ("protein", "rev_binds", "drug")
-        - ("protein", "associated_with", "disease")
-        - ("disease", "rev_associated_with", "protein")
-        - ("drug", "treats", "disease")   -> đây là quan hệ ta thường muốn
-          dự đoán (drug repurposing / drug-disease link prediction)
-    """
     data = HeteroData()
 
     num_drugs, num_proteins, num_diseases = 200, 150, 80
@@ -26,7 +12,7 @@ def build_dummy_heterodata() -> HeteroData:
     data["protein"].x = torch.randn(num_proteins, protein_dim)
     data["disease"].x = torch.randn(num_diseases, disease_dim)
 
-    # Effective or not lable generation
+    # Binary Effectiveness lable generation
     data["drug"].y = torch.randint(0, 2, (num_drugs,))
 
     perm = torch.randperm(num_drugs)

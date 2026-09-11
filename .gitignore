@@ -1,24 +1,45 @@
 # Python bytecode & cache
 __pycache__/
 *.py[cod]
+*$py.class
 .pytest_cache/
 
-# Data & Large Files (Không push data nặng lên Git)
+# Environments & Virtual Envs
+.venv/
+venv/
+env/
+ENV/
+.env
+
+# Data & Large Files
 data/raw/*
 data/processed/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 
-# Model Checkpoints (Không push file trọng số quá 100MB)
-checkpoints/*.pt
-checkpoints/*.pth
+# Dummy data: Cho phép push dummy_hetero_data.pt để cả nhóm dùng chung
+data/dummy/*
+!data/dummy/.gitkeep
+!data/dummy/dummy_hetero_data.pt
 
-# Environments & IDEs
-.venv/
-venv/
+# Model Checkpoints & Large Weights
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.bin
+
+# Ngoại lệ: Cho phép push dummy .pt nếu quy tắc *.pt ở trên chặn mất
+!data/dummy/dummy_hetero_data.pt
+
+# Logs & Visualization
+runs/
+wandb/
+*.log
+
+# IDEs & OS specific
 .vscode/
 .idea/
 .ipynb_checkpoints/
-
-# OS specific
 .DS_Store
+Thumbs.db

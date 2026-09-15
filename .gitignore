@@ -42,10 +42,6 @@ wandb/
 .idea/
 .ipynb_checkpoints/
 .DS_Store
-<<<<<<< HEAD
 Thumbs.db
 
 *.whl
-=======
-Thumbs.db
->>>>>>> develop

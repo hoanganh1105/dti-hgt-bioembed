@@ -43,3 +43,5 @@ wandb/
 .ipynb_checkpoints/
 .DS_Store
 Thumbs.db
+
+*.whl

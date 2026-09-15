@@ -74,7 +74,7 @@ class DTIDataPipeline:
 
         logger.info("Fetching %s via PyTDC...", self.config.benchmark_name)
         try:
-            from tdc.single_pred import DTI
+            from tdc.multi_pred import DTI
             data = DTI(name=self.config.benchmark_name, path=str(self.config.raw_dir))
             df = data.get_data()
             df.to_csv(raw_csv, index=False)

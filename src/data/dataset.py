@@ -31,7 +31,7 @@ class DatasetConfig:
     max_fasta_length: int = 1024
     min_fasta_length: int = 10
     affinity_threshold_nm: float = 30.0
-    dim_disease: int = 128
+    #dim_disease: int = 128
 
 
 class BiologicalStandardizer:
@@ -110,10 +110,10 @@ class DTIDataPipeline:
 
         drug2idx = {id_: i for i, id_ in enumerate(unique_drugs["drug_id"])}
         target2idx = {id_: i for i, id_ in enumerate(unique_targets["target_id"])}
-        disease2idx = {"DIS001": 0}  # Placeholder auxiliary disease entity
 
+        # Chỉ lưu mapping cho drug và protein
         with open(self.config.output_mapping_path, "w") as f:
-            json.dump({"drug": drug2idx, "protein": target2idx, "disease": disease2idx}, f, indent=4)
+            json.dump({"drug": drug2idx, "protein": target2idx}, f, indent=4)
 
         logger.info("Extracting Bio-LLM features...")
         drug_features = self.extractor.extract_drug_features(unique_drugs["smiles"].tolist())
@@ -122,7 +122,7 @@ class DTIDataPipeline:
         graph = HeteroData()
         graph["drug"].x = drug_features
         graph["protein"].x = protein_features
-        graph["disease"].x = torch.randn((len(disease2idx), self.config.dim_disease))
+        # ĐÃ XÓA: graph["disease"].x = torch.randn(...)
 
         # Main DTI edges
         src = [drug2idx[d] for d in df["drug_id"]]
@@ -132,6 +132,7 @@ class DTIDataPipeline:
 
         graph["drug", "binds", "protein"].edge_index = edge_index
         graph["drug", "binds", "protein"].edge_label = labels
+        
         # Reverse edges for HGT message passing
         graph["protein", "rev_binds", "drug"].edge_index = torch.stack([edge_index[1], edge_index[0]], dim=0)
 

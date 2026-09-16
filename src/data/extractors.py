@@ -15,15 +15,21 @@ class BioFeatureExtractor:
         self.device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
         # 1. Molecular foundation model (768-dim)
-        self.chem_name = "DeepChem/ChemBERTa-77M-MTR"
+        self.chem_name = "seyonec/ChemBERTa-zinc-base-v1"
         self.chem_tokenizer = AutoTokenizer.from_pretrained(self.chem_name)
-        self.chem_model = AutoModel.from_pretrained(self.chem_name).to(self.device)
+        self.chem_model = AutoModel.from_pretrained(
+            self.chem_name, 
+            use_safetensors=True
+        ).to(self.device)
         self.chem_model.eval()
 
         # 2. Protein sequence foundation model (480-dim)
         self.esm_name = "facebook/esm2_t12_35M_UR50D"
         self.esm_tokenizer = AutoTokenizer.from_pretrained(self.esm_name)
-        self.esm_model = AutoModel.from_pretrained(self.esm_name).to(self.device)
+        self.esm_model = AutoModel.from_pretrained(
+            self.esm_name, 
+            use_safetensors=True
+        ).to(self.device)
         self.esm_model.eval()
 
     @torch.no_grad()

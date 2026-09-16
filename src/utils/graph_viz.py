@@ -200,7 +200,7 @@ def plot_graph_overview_3d(data, dti_attn, max_drugs: int = 15,
 if __name__ == "__main__":
     import sys, os
     sys.path.insert(0, os.path.dirname(__file__))
-    from xai_module import load_hetero_data, SimpleHeteroXAIEncoder, extract_dti_attention, compute_hypothetical_attention
+    from utils.xai import load_hetero_data, SimpleHeteroXAIEncoder, extract_dti_attention, compute_hypothetical_attention
 
     data = load_hetero_data("../data/dummy_hetero_data.pt")
     in_dims = {nt: data[nt].x.size(1) for nt in data.node_types}

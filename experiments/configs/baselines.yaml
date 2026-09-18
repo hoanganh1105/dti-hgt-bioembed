@@ -1,0 +1,41 @@
+# Config for baseline link-prediction experiments.
+
+data:
+  path: data/processed/real_hetero_data.pt
+  edge_type: [drug, binds, protein]      # DTI edges
+  val_ratio: 0.1
+  test_ratio: 0.1
+  cold_ratio: 0.2                         # % held-out drugs/proteins for S2/S3
+  scenarios: [S1, S2, S3]                 # S1=warm, S2=drug cold, S3=target cold
+
+models:
+  MLP:
+    hidden: 128
+    dropout: 0.3
+  RGCN:
+    hidden: 128
+    num_layers: 2
+    dropout: 0.3
+  HAN:
+    hidden: 128
+    heads: 4
+    num_layers: 2
+    dropout: 0.3
+
+training:
+  epochs: 100
+  lr: 0.001
+  weight_decay: 0.0001
+  grad_clip: 5.0
+  log_every: 20
+  seed: 42
+  device: auto
+
+evaluation:
+  n_bootstrap: 200
+
+output:
+  metrics_json: metrics.json
+  metrics_md: metrics.md
+  figures_dir: figures
+  checkpoints_dir: checkpoints

@@ -1,80 +1,104 @@
+from typing import Dict, Tuple
+
 import torch
+import torch.nn as nn
 import torch.nn.functional as F
 from torch_geometric.data import HeteroData
 from torch_geometric.nn import HGTConv, Linear
 
-from dummy_data import build_dummy_heterodata
+from .decoder import PairwiseDecoder
 
-class HGT(torch.nn.Module):
-    def __init__(self, data: HeteroData, hidden_channels=64, out_channels=2,
-                 num_heads=2, num_layers=3):
+
+EdgeType = Tuple[str, str, str]
+
+
+class HeteroGraphTransformer(nn.Module):
+    """HGT encoder + shared pairwise edge decoder."""
+
+    def __init__(
+        self,
+        data: HeteroData,
+        hidden_channels: int = 128,
+        num_heads: int = 4,
+        num_layers: int = 2,
+        dropout: float = 0.30,
+        decoder_type: str = "concat_mlp",
+    ):
         super().__init__()
+        self.dropout = dropout
 
-        self.lin_dict = torch.nn.ModuleDict()
+        self.lin_dict = nn.ModuleDict()
+        self.norm_dict = nn.ModuleDict()
+
         for node_type in data.node_types:
-            self.lin_dict[node_type] = Linear(-1, hidden_channels)
-
-        self.convs = torch.nn.ModuleList()
-        for _ in range(num_layers):
-            conv = HGTConv(
+            in_channels = data[node_type].x.size(-1)
+            self.lin_dict[node_type] = Linear(
+                in_channels,
                 hidden_channels,
-                hidden_channels,
-                data.metadata(),
-                heads=num_heads,
             )
-            self.convs.append(conv)
+            self.norm_dict[node_type] = nn.LayerNorm(hidden_channels)
 
-        self.lin_out = Linear(hidden_channels, out_channels)
+        self.convs = nn.ModuleList(
+            [
+                HGTConv(
+                    hidden_channels,
+                    hidden_channels,
+                    data.metadata(),
+                    heads=num_heads,
+                )
+                for _ in range(num_layers)
+            ]
+        )
 
-    def forward(self, x_dict, edge_index_dict):
+        self.predictor = PairwiseDecoder(
+            hidden_channels=hidden_channels,
+            decoder_type=decoder_type,
+            dropout=dropout,
+        )
+
+    def encode(
+        self,
+        x_dict: Dict[str, torch.Tensor],
+        edge_index_dict: Dict[EdgeType, torch.Tensor],
+    ) -> Dict[str, torch.Tensor]:
         x_dict = {
-            node_type: self.lin_dict[node_type](x).relu_()
+            node_type: F.dropout(
+                F.gelu(
+                    self.norm_dict[node_type](
+                        self.lin_dict[node_type](x)
+                    )
+                ),
+                p=self.dropout,
+                training=self.training,
+            )
             for node_type, x in x_dict.items()
         }
 
         for conv in self.convs:
-            x_dict = conv(x_dict, edge_index_dict)
+            residual = x_dict
+            conv_out = conv(x_dict, edge_index_dict)
 
-        # Classify drug effectiveness
-        return self.lin_out(x_dict["drug"])
+            x_dict = {
+                node_type: F.dropout(
+                    F.elu(conv_out[node_type] + residual[node_type]),
+                    p=self.dropout,
+                    training=self.training,
+                )
+                for node_type in x_dict
+            }
 
-def evaluate(model, data, mask_name: str):
-    model.eval()
-    with torch.no_grad():
-        out = model(data.x_dict, data.edge_index_dict)
-        mask = data["drug"][mask_name]
-        pred = out[mask].argmax(dim=-1)
-        acc = (pred == data["drug"].y[mask]).float().mean().item()
-    return acc
+        return x_dict
 
-def train():
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    def forward(
+        self,
+        x_dict: Dict[str, torch.Tensor],
+        edge_index_dict: Dict[EdgeType, torch.Tensor],
+        edge_label_index: torch.Tensor,
+    ) -> torch.Tensor:
+        z_dict = self.encode(x_dict, edge_index_dict)
 
-    data = build_dummy_heterodata().to(device)
-    model = HGT(data, hidden_channels=64, out_channels=2).to(device)
-    optimizer = torch.optim.Adam(model.parameters(), lr=0.01, weight_decay=5e-4)
-
-    with torch.no_grad():
-        model(data.x_dict, data.edge_index_dict)
-
-    train_mask = data["drug"].train_mask
-
-    for epoch in range(1, 400):
-        model.train()
-        optimizer.zero_grad()
-        out = model(data.x_dict, data.edge_index_dict)
-        loss = F.cross_entropy(out[train_mask], data["drug"].y[train_mask])
-        loss.backward()
-        optimizer.step()
-
-        if epoch % 10 == 0 or epoch == 1:
-            train_acc = evaluate(model, data, "train_mask")
-            val_acc = evaluate(model, data, "val_mask")
-            print(f"Epoch {epoch:03d} | Loss: {loss.item():.4f} "
-                  f"| Train Acc: {train_acc:.4f} | Val Acc: {val_acc:.4f}")
-
-    test_acc = evaluate(model, data, "test_mask")
-    print(f"\nTest Acc : {test_acc:.4f}")
-
-if __name__ == "__main__":
-    train()
+        return self.predictor(
+            z_dict["drug"],
+            z_dict["protein"],
+            edge_label_index,
+        )

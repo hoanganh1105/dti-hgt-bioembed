@@ -1,7 +1,7 @@
 # Config for baseline link-prediction experiments.
 
 data:
-  path: data/processed/real_hetero_data.pt
+  path: data/processed/real_hetero_data_v1.pt
   edge_type: [drug, binds, protein]      # DTI edges
   val_ratio: 0.1
   test_ratio: 0.1

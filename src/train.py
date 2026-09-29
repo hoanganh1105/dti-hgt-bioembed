@@ -10,7 +10,18 @@ import torch.nn as nn
 from sklearn.metrics import average_precision_score, roc_auc_score
 from torch_geometric.data import HeteroData
 
-from models import PairMLPBaseline, EdgeType, HeteroGraphTransformer
+from graph_builder import EdgeType, build_message_passing_graph
+from models import (
+    HeteroGraphTransformer,
+    PairMLPBaseline,
+    RelationalMLPBaseline,
+)
+
+MODEL_CHOICES_BY_GRAPH = {
+    "v1": ("mlp", "hgt"),
+    "v2": ("relational_mlp", "hgt"),
+}
+MODEL_CHOICES = ("hgt", "relational_mlp", "mlp")
 
 # -----------------------------
 # Reproducibility
@@ -243,48 +254,6 @@ def cold_node_split(
     return tuple(result)
 
 
-DTI_EDGE_TYPES = (
-    ("drug", "binds", "protein"),
-    ("protein", "rev_binds", "drug"),
-)
-
-
-def auxiliary_edges(data: HeteroData) -> Dict[EdgeType, torch.Tensor]:
-    """Non-DTI relations (drug-drug, protein-disease, ...).
-
-    They carry no DTI labels, so they are safe to expose to message passing.
-    The ("protein", "rev_binds", "drug") edges stored in the graph file are
-    built from ALL labelled pairs (negatives/val/test included) and must NOT
-    be used; they are rebuilt from train positives below.
-    """
-    return {
-        et: data[et].edge_index
-        for et in data.edge_types
-        if et not in DTI_EDGE_TYPES
-    }
-
-
-def build_message_passing_graph(
-    train_pos_edges: torch.Tensor,
-    data: HeteroData = None,
-) -> Dict[EdgeType, torch.Tensor]:
-    """Expose training positives (+ optional auxiliary relations) to HGT."""
-    reverse_edges = torch.stack(
-        [train_pos_edges[1], train_pos_edges[0]],
-        dim=0,
-    )
-
-    mp = {
-        ("drug", "binds", "protein"): train_pos_edges,
-        ("protein", "rev_binds", "drug"): reverse_edges,
-    }
-
-    if data is not None:
-        for et, ei in auxiliary_edges(data).items():
-            mp[et] = ei.to(train_pos_edges.device)
-
-    return mp
-
 
 def make_supervised_edges(
     pos_edges: torch.Tensor,
@@ -327,17 +296,19 @@ def evaluate_split(
         neg_edges,
     )
 
-    if model_kind == "hgt":
+    if model_kind in {"hgt", "relational_mlp"}:
         logits = model(
             x_dict,
             mp_edge_index_dict,
             edge_label_index,
         )
-    else:
+    elif model_kind == "mlp":
         logits = model(
             x_dict,
             edge_label_index,
         )
+    else:
+        raise ValueError(f"Unknown model_kind={model_kind}")
 
     probs = logits.sigmoid().detach().cpu().numpy()
     labels = edge_label.long().detach().cpu().numpy()
@@ -458,6 +429,7 @@ TRAIN_CONFIG = dict(
 
 def train_one(
     data: HeteroData,
+    graph_version: str = "v1",
     model_kind: str = "hgt",
     split_mode: str = "random",
     decoder_type: str = "concat_mlp",
@@ -503,10 +475,16 @@ def train_one(
         seed=seed,
     )
 
-    mp_edge_index_dict = {
-        key: value.to(device)
-        for key, value in build_message_passing_graph(train_pos, data).items()
-    }
+    mp_edge_index_dict = None
+    if model_kind in {"hgt", "relational_mlp"}:
+        mp_edge_index_dict = {
+            key: value.to(device)
+            for key, value in build_message_passing_graph(
+                data=data,
+                train_pos_dti=train_pos,
+                graph_version=graph_version,
+            ).items()
+        }
 
     if model_kind == "hgt":
         model = HeteroGraphTransformer(
@@ -514,6 +492,13 @@ def train_one(
             hidden_channels=hidden_channels,
             num_heads=num_heads,
             num_layers=num_layers,
+            dropout=dropout,
+            decoder_type=decoder_type,
+        ).to(device)
+    elif model_kind == "relational_mlp":
+        model = RelationalMLPBaseline(
+            data=data,
+            hidden_channels=hidden_channels,
             dropout=dropout,
             decoder_type=decoder_type,
         ).to(device)
@@ -574,40 +559,21 @@ def train_one(
         model.train()
         optimizer.zero_grad(set_to_none=True)
 
-        if model_kind == "hgt":
-            # Disjoint split: labels are NEVER also message-passing edges,
-            # otherwise the model just learns "edge exists -> positive".
-            perm = torch.randperm(n_pos)
-            n_sup = min(max(1, int(round(sup_ratio * n_pos))), n_pos - 1)
-            sup_pos = train_pos[:, perm[:n_sup]].to(device)
-            mp_pos = train_pos[:, perm[n_sup:]].to(device)
-
-            ep_mp = {
-                k: v.to(device)
-                for k, v in build_message_passing_graph(mp_pos, data).items()
-            }
-            ep_edges, ep_labels = make_supervised_edges(
-                sup_pos,
-                train_neg.to(device),
+        if model_kind in {"hgt", "relational_mlp"}:
+            logits = model(
+                x_dict,
+                mp_edge_index_dict,
+                train_edges,
             )
-            ep_criterion = nn.BCEWithLogitsLoss(
-                pos_weight=torch.tensor(
-                    [n_neg / n_sup],
-                    dtype=torch.float32,
-                    device=device,
-                )
-            )
-
-            logits = model(x_dict, ep_mp, ep_edges)
-            loss = ep_criterion(logits, ep_labels)
-            log_mp, log_pos = ep_mp, sup_pos
-        else:
+        elif model_kind == "mlp":
             logits = model(
                 x_dict,
                 train_edges,
             )
-            loss = criterion(logits, train_labels)
-            log_mp, log_pos = mp_edge_index_dict, train_pos
+        else:
+            raise ValueError(f"Unknown model_kind={model_kind}")
+
+        loss = criterion(logits, train_labels)
         loss.backward()
 
         torch.nn.utils.clip_grad_norm_(
@@ -713,7 +679,12 @@ def train_one(
     }
 
 
-def run_sweep(args: argparse.Namespace, data: HeteroData) -> None:
+def run_sweep(
+    args: argparse.Namespace,
+    data: HeteroData,
+    graph_version: str,
+) -> None:
+
     decoders = (
         "concat_mlp",
         "dot",
@@ -727,13 +698,18 @@ def run_sweep(args: argparse.Namespace, data: HeteroData) -> None:
         "cold_protein",
     )
 
-    model_kinds = (
-        "hgt",
-        "mlp",
-    )
+    if graph_version not in MODEL_CHOICES_BY_GRAPH:
+        raise ValueError(
+            f"Unknown graph_version={graph_version!r}; expected 'v1' or 'v2'."
+        )
+
+    # Experimental design:
+    #   V1: MLP + HGT
+    #   V2: Relational MLP + HGT
+    # Each version therefore has 2 models x 3 splits x 4 decoders = 24 runs.
+    model_kinds = MODEL_CHOICES_BY_GRAPH[graph_version]
 
     # Fixed hyperparameters for all experiments.
-    # No preset sweep.
     cfg = TRAIN_CONFIG.copy()
 
     total_runs = (
@@ -744,13 +720,25 @@ def run_sweep(args: argparse.Namespace, data: HeteroData) -> None:
 
     run_id = 0
 
+    checkpoint_dir = os.path.join(
+        "checkpoints",
+        graph_version,
+    )
+
+    os.makedirs(
+        checkpoint_dir,
+        exist_ok=True,
+    )
+
     print("\n" + "=" * 80)
     print("FULL DECODER SWEEP")
     print("=" * 80)
+    print(f"Graph    : {graph_version}")
     print(f"Models   : {model_kinds}")
     print(f"Splits   : {split_modes}")
     print(f"Decoders : {decoders}")
     print(f"Total    : {total_runs} runs")
+    print(f"Output   : {checkpoint_dir}/")
     print("=" * 80)
 
     for model_kind in model_kinds:
@@ -761,6 +749,7 @@ def run_sweep(args: argparse.Namespace, data: HeteroData) -> None:
                 print("\n" + "=" * 80)
                 print(
                     f"RUN {run_id}/{total_runs} | "
+                    f"Graph={graph_version} | "
                     f"Model={model_kind} | "
                     f"Split={split_mode} | "
                     f"Decoder={decoder_type}"
@@ -768,12 +757,13 @@ def run_sweep(args: argparse.Namespace, data: HeteroData) -> None:
                 print("=" * 80)
 
                 checkpoint = os.path.join(
-                    "checkpoints",
+                    checkpoint_dir,
                     f"best_{model_kind}_{split_mode}_{decoder_type}.pt",
                 )
 
                 train_one(
                     data=data,
+                    graph_version=graph_version,
                     model_kind=model_kind,
                     split_mode=split_mode,
                     decoder_type=decoder_type,
@@ -790,8 +780,9 @@ def run_sweep(args: argparse.Namespace, data: HeteroData) -> None:
     print("\n" + "=" * 80)
     print("FULL DECODER SWEEP COMPLETED")
     print("=" * 80)
+    print(f"Graph     : {graph_version}")
     print(f"Total runs: {total_runs}")
-    print("Checkpoints saved under: checkpoints/")
+    print(f"Checkpoints saved under: {checkpoint_dir}/")
 
 
 def parse_args() -> argparse.Namespace:
@@ -801,11 +792,13 @@ def parse_args() -> argparse.Namespace:
 
     parser.add_argument(
         "--graph",
-        default="data/processed/real_hetero_data.pt",
+        choices=("v1", "v2"),
+        default="v1",
+        help="Graph dataset version.",
     )
     parser.add_argument(
         "--model",
-        choices=("hgt", "mlp"),
+        choices=MODEL_CHOICES,
         default="hgt",
     )
     parser.add_argument(
@@ -845,10 +838,26 @@ def main() -> None:
     args = parse_args()
     set_seed(args.seed)
 
-    data = torch.load(
+    graph_path = os.path.join(
+        "data",
+        "processed",
         args.graph,
+        "real_hetero_data.pt",
+    )
+
+    if not os.path.exists(graph_path):
+        raise FileNotFoundError(
+            f"Graph not found: {graph_path}"
+        )
+
+    print(f"Graph version : {args.graph}")
+    print(f"Graph path    : {graph_path}")
+
+    data = torch.load(
+        graph_path,
         weights_only=False,
     )
+
     print(data)
 
     if "edge_label" not in data["drug", "binds", "protein"]:
@@ -857,8 +866,20 @@ def main() -> None:
             "Regenerate dataset.py."
         )
 
+    allowed_models = MODEL_CHOICES_BY_GRAPH[args.graph]
+
+    if args.model not in allowed_models:
+        raise ValueError(
+            f"Model '{args.model}' is not available for graph {args.graph}. "
+            f"Allowed models: {allowed_models}."
+        )
+
     if args.sweep:
-        run_sweep(args, data)
+        run_sweep(
+            args,
+            data,
+            graph_version=args.graph,
+        )
         return
 
     cfg = TRAIN_CONFIG.copy()
@@ -876,13 +897,24 @@ def main() -> None:
     if args.weight_decay is not None:
         cfg["weight_decay"] = args.weight_decay
 
-    checkpoint = os.path.join(
+    checkpoint_dir = os.path.join(
         "checkpoints",
+        args.graph,
+    )
+
+    os.makedirs(
+        checkpoint_dir,
+        exist_ok=True,
+    )
+
+    checkpoint = os.path.join(
+        checkpoint_dir,
         f"best_{args.model}_{args.split}_{args.decoder}.pt",
     )
 
     train_one(
         data=data,
+        graph_version=args.graph,
         model_kind=args.model,
         split_mode=args.split,
         decoder_type=args.decoder,
@@ -895,7 +927,6 @@ def main() -> None:
         checkpoint_path=checkpoint,
         **cfg,
     )
-
 
 if __name__ == "__main__":
     main()

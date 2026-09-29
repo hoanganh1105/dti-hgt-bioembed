@@ -1,13 +1,12 @@
 # models/__init__.py
 
-from .baselines import MLPBaseline, RGCNBaseline, HANBaseline
+from .baselines import MLPBaseline as PairMLPBaseline
 from .hgt import EdgeType, HeteroGraphTransformer
 from .decoder import PairwiseDecoder
 
 __all__ = [
-    "MLPBaseline",
-    "RGCNBaseline",
-    "HANBaseline",
+    "PairMLPBaseline",
+    "RelationalMLPBaseline",
     "HeteroGraphTransformer",
     "EdgeType",
     "PairwiseDecoder",

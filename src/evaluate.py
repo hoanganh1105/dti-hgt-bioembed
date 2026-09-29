@@ -10,16 +10,20 @@ import torch.nn as nn
 from sklearn.metrics import average_precision_score, roc_auc_score
 from torch_geometric.data import HeteroData
 
-from models import HeteroGraphTransformer, PairMLPBaseline
+from graph_builder import build_message_passing_graph
+from models import (
+    HeteroGraphTransformer,
+    PairMLPBaseline,
+    RelationalMLPBaseline,
+)
 from train import (
     TRAIN_CONFIG,
-    build_message_passing_graph,
     build_split,
     make_supervised_edges,
 )
 
 
-MODEL_CHOICES = ("hgt", "mlp")
+MODEL_CHOICES = ("hgt", "relational_mlp", "mlp")
 DECODER_CHOICES = (
     "concat_mlp",
     "dot",
@@ -31,8 +35,14 @@ SPLIT_CHOICES = (
     "cold_drug",
     "cold_protein",
 )
-
-
+GRAPH_CHOICES = (
+    "v1",
+    "v2",
+)
+MODEL_CHOICES_BY_GRAPH = {
+    "v1": ("mlp", "hgt"),
+    "v2": ("relational_mlp", "hgt"),
+}
 def load_graph(graph_path: str) -> HeteroData:
     """Load the persisted PyG HeteroData graph and validate required fields."""
     if not os.path.exists(graph_path):
@@ -109,6 +119,14 @@ def build_model(
             decoder_type=decoder_type,
         )
 
+    if model_kind == "relational_mlp":
+        return RelationalMLPBaseline(
+            data=data,
+            hidden_channels=hidden_channels,
+            dropout=dropout,
+            decoder_type=decoder_type,
+        )
+
     if model_kind == "mlp":
         return PairMLPBaseline(
             data=data,
@@ -127,6 +145,7 @@ def resolve_checkpoint_path(
     model_kind: str,
     split_mode: str,
     decoder_type: str,
+    hidden_channels: str,
 ) -> Path:
     """
     Resolve checkpoint using the current training naming scheme.
@@ -142,6 +161,7 @@ def resolve_checkpoint_path(
 
     checkpoint = (
         base_dir
+        / str(hidden_channels)
         / f"best_{model_kind}_{split_mode}_{decoder_type}.pt"
     )
 
@@ -156,6 +176,7 @@ def resolve_checkpoint_path(
 
 def evaluate_case(
     data: HeteroData,
+    graph_version: str,
     model_kind: str,
     decoder_type: str,
     split_mode: str,
@@ -174,6 +195,7 @@ def evaluate_case(
         model_kind=model_kind,
         split_mode=split_mode,
         decoder_type=decoder_type,
+        hidden_channels=cfg["hidden_channels"],
     )
 
     device = torch.device(
@@ -204,12 +226,13 @@ def evaluate_case(
 
     mp_edge_index_dict = None
 
-    if model_kind == "hgt":
+    if model_kind in {"hgt", "relational_mlp"}:
         mp_edge_index_dict = {
             key: value.to(device)
             for key, value in build_message_passing_graph(
-                train_pos,
-                data,
+                data=data,
+                train_pos_dti=train_pos,
+                graph_version=graph_version,
             ).items()
         }
 
@@ -240,17 +263,19 @@ def evaluate_case(
             )
         )
 
-        if model_kind == "hgt":
+        if model_kind in {"hgt", "relational_mlp"}:
             logits = model(
                 x_dict,
                 mp_edge_index_dict,
                 edge_label_index,
             )
-        else:
+        elif model_kind == "mlp":
             logits = model(
                 x_dict,
                 edge_label_index,
             )
+        else:
+            raise ValueError(f"Unknown model_kind={model_kind}")
 
         probs = (
             logits
@@ -421,22 +446,21 @@ def save_results(
 def main() -> None:
     parser = argparse.ArgumentParser(
         description=(
-            "Evaluate trained DTI HGT and MLP "
+            "Evaluate trained DTI HGT, relational-MLP, and MLP "
             "models across multiple decoders and splits."
         )
     )
 
     parser.add_argument(
         "--graph",
-        default="data/processed/real_hetero_data.pt",
-        help=(
-            "Path to persisted PyG HeteroData graph."
-        ),
+        choices=GRAPH_CHOICES,
+        default="v1",
+        help="Graph dataset version.",
     )
 
     parser.add_argument(
         "--checkpoint-dir",
-        default="checkpoints",
+        default=None,
         help=(
             "Directory containing model checkpoints."
         ),
@@ -486,7 +510,7 @@ def main() -> None:
 
     parser.add_argument(
         "--output",
-        default="src/data/processed/evaluation_results.csv",
+        default=None,
         help="CSV output path.",
     )
 
@@ -498,16 +522,49 @@ def main() -> None:
             "checkpoint is missing."
         ),
     )
-
+    parser.add_argument(
+            "--hidden",
+            type=int,
+            default=None,
+        )
     args = parser.parse_args()
 
-    data = load_graph(args.graph)
-
-    models = (
-        MODEL_CHOICES
-        if args.model == "all"
-        else (args.model,)
+    graph_path = os.path.join(
+        "data",
+        "processed",
+        args.graph,
+        "real_hetero_data.pt",
     )
+    checkpoint_dir = (
+        args.checkpoint_dir
+        if args.checkpoint_dir is not None
+        else os.path.join("checkpoints", args.graph)
+    )
+    if args.output is not None:
+            output_path = args.output
+    else:
+        if args.hidden is not None:
+                TRAIN_CONFIG["hidden_channels"] = args.hidden
+        hidden_dim = TRAIN_CONFIG["hidden_channels"]
+        output_path = os.path.join(
+            "data",
+            "processed",
+            args.graph,
+            f"evaluation_results_{args.graph}_{hidden_dim}.csv",
+        )
+
+    data = load_graph(graph_path)
+
+    if args.model == "all":
+        models = MODEL_CHOICES_BY_GRAPH[args.graph]
+    else:
+        allowed_models = MODEL_CHOICES_BY_GRAPH[args.graph]
+        if args.model not in allowed_models:
+            raise ValueError(
+                f"Model '{args.model}' is not available for graph {args.graph}. "
+                f"Allowed models: {allowed_models}."
+            )
+        models = (args.model,)
 
     decoders = (
         DECODER_CHOICES
@@ -527,9 +584,10 @@ def main() -> None:
         * len(splits)
     )
 
-    print(f"Graph          : {args.graph}")
+    print(f"Graph version  : {args.graph}")
+    print(f"Graph          : {graph_path}")
     print(
-        f"Checkpoint dir : {args.checkpoint_dir}"
+        f"Checkpoint dir : {checkpoint_dir}"
     )
     print(
         f"Seed           : {args.seed}"
@@ -599,14 +657,15 @@ def main() -> None:
                 try:
                     result = evaluate_case(
                         data=data,
+                        graph_version=args.graph,
                         model_kind=model_kind,
                         decoder_type=decoder_type,
                         split_mode=split_mode,
                         seed=args.seed,
-                        checkpoint_dir=args.checkpoint_dir,
+                        checkpoint_dir=checkpoint_dir,
                         train_ratio=args.train_ratio,
                         val_ratio=args.val_ratio,
-                        graph_path=args.graph,
+                        graph_path=graph_path,
                     )
 
                     results.append(result)
@@ -635,7 +694,7 @@ def main() -> None:
     if results:
         save_results(
             results,
-            args.output,
+            output_path,
         )
 
     if failures:

@@ -680,7 +680,7 @@ if __name__ == "__main__":
     import sys
     BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     sys.path.insert(0, os.path.join(BASE_DIR, "src"))
-    DATA_PATH = os.path.join(BASE_DIR, 'data', 'dummy', 'dummy_hetero_data.pt')
+    DATA_PATH = os.path.join(BASE_DIR, 'data', 'processed', 'real_hetero_data.pt')
     data = load_hetero_data(DATA_PATH)
     describe_data(data)
 

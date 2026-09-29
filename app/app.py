@@ -16,6 +16,7 @@ Run:     python app/app.py
 
 import os
 import sys
+import json
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
@@ -46,14 +47,32 @@ N_DRUGS = DATA["drug"].x.size(0)
 N_PROTEINS = DATA["protein"].x.size(0)
 
 # TODO: replace with Member C's real evaluation numbers once available (Week 44-45+)
-MODEL_METRICS = {
-    "ROC-AUC (Warm-start)": None,
-    "PR-AUC (Warm-start)": None,
-    "ROC-AUC (Drug Cold-start)": None,
-    "PR-AUC (Drug Cold-start)": None,
-    "ROC-AUC (Target Cold-start)": None,
-    "PR-AUC (Target Cold-start)": None,
-}
+METRICS_PATH = os.path.join(
+    os.path.dirname(__file__),
+    "..",
+    "experiments",
+    "baselines",
+    "metrics_v2_96_4models.json",
+)
+
+
+def load_model_metrics():
+    with open(METRICS_PATH, "r") as f:
+        results = json.load(f)
+
+    return {
+        "ROC-AUC (Warm-start)": results["S1"]["HGT"]["test"]["auroc"],
+        "PR-AUC (Warm-start)": results["S1"]["HGT"]["test"]["auprc"],
+
+        "ROC-AUC (Drug Cold-start)": results["S2"]["HGT"]["test"]["auroc"],
+        "PR-AUC (Drug Cold-start)": results["S2"]["HGT"]["test"]["auprc"],
+
+        "ROC-AUC (Target Cold-start)": results["S3"]["HGT"]["test"]["auroc"],
+        "PR-AUC (Target Cold-start)": results["S3"]["HGT"]["test"]["auprc"],
+    }
+
+
+MODEL_METRICS = load_model_metrics()
 
 # ============================================================
 # 2. THEME & STYLE

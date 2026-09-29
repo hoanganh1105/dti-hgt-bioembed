@@ -1,6 +1,6 @@
 """
-DTI Predictor — Web Demo (Gradio)
-Role: Member D — XAI, Demo App & Technical Report Lead
+DTI Predictor - Web Demo (Gradio)
+Role: Member D - XAI, Demo App & Technical Report Lead
 
 Two tabs, per team request:
   - Overview:   model evaluation metrics (placeholder until Member C's
@@ -11,7 +11,7 @@ Two tabs, per team request:
                 for it (the hypothetical/predicted interaction).
 
 Install: pip install torch torch_geometric gradio plotly networkx
-Run:     python app/dti_app.py
+Run:     python app/app.py
 """
 
 import os

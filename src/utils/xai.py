@@ -1,27 +1,27 @@
 """
 ================================================================================
-XAI MODULE — Attention Extraction for the Heterogeneous Graph Transformer (DTI)
-Role: Member D — XAI, Demo App & Technical Report Lead
+XAI MODULE - Attention Extraction for the Heterogeneous Graph Transformer (DTI)
+Role: Member D - XAI, Demo App & Technical Report Lead
 
 Revised after a technical review (2026-09-18) covering: HGT fidelity,
 checkpoint compatibility, attention-as-explanation methodology, inference
 cost, and thread-safety. Changes are summarised in each section below.
 ================================================================================
-METHODOLOGY — how attention is used here, and how it should be reported
+METHODOLOGY - how attention is used here, and how it should be reported
 --------------------------------------------------------------------------------
 The signal this module extracts is best named an "Intrinsic Attention-based
 Edge-Importance Heuristic" (attention weight attribution), not a formal
 explanation. Attention coefficients show how the model distributed weight
 over its neighbours at a given layer/head; they are not guaranteed to equal
 feature/edge importance or a causal account of the interaction (Jain &
-Wallace, NAACL 2019 — "Attention is not Explanation"). Related DTI work
+Wallace, NAACL 2019 - "Attention is not Explanation"). Related DTI work
 (DTI-GAT, AttentionSiteDTI) uses attention the same way: as a supporting
 interpretability signal, not proof of a biological mechanism.
 
 Two-tier plan for the report:
-  Tier 1 (online, this module)  — attention-based edge-importance heuristic,
+  Tier 1 (online, this module)  - attention-based edge-importance heuristic,
       used for the Web Demo / fast visualization. State its limits explicitly.
-  Tier 2 (offline, case studies) — post-hoc perturbation/subgraph methods
+  Tier 2 (offline, case studies) - post-hoc perturbation/subgraph methods
       (e.g. GNNExplainer) on a handful of representative Drug-Protein pairs,
       used to cross-check Tier 1, not to replace it.
 `faithfulness_check()` below is a first, lightweight Tier-2-style probe:
@@ -33,7 +33,7 @@ WHAT CHANGED IN THIS REVISION
 --------------------------------------------------------------------------------
 1. Architecture / checkpoint compatibility (review's top-priority item):
    `SimpleHeteroXAIEncoder` (this file's original hand-written attention) is
-   NOT equivalent to Hu et al.'s HGT — no relation-specific W_ATT/W_MSG, no
+   NOT equivalent to Hu et al.'s HGT - no relation-specific W_ATT/W_MSG, no
    semantic prior mu, single head. Its state_dict CANNOT load a checkpoint
    trained with `torch_geometric.nn.HGTConv` (verified: different parameter
    names/shapes entirely). It is kept below ONLY as a fallback for testing
@@ -51,44 +51,44 @@ WHAT CHANGED IN THIS REVISION
    and `model.convs[i].last_alpha` holds real per-layer/per-head attention.
 2. Thread-safety: `compute_hypothetical_attention` no longer mutates the
    shared `HeteroData` object (previous version assigned to
-   `data[edge_type].edge_index` in place, then restored it in `finally` —
+   `data[edge_type].edge_index` in place, then restored it in `finally` -
    a real race-condition risk under concurrent Web Demo requests, since
    another request could read `data` mid-mutation). It now builds a shallow
    copy of `edge_index_dict` with only the relevant entry replaced, and
-   passes that directly to the model — `data` itself is never touched.
-3. Faithfulness check added (`faithfulness_check`) — see Methodology above.
+   passes that directly to the model - `data` itself is never touched.
+3. Faithfulness check added (`faithfulness_check`) - see Methodology above.
 4. `load_trained_weights`'s old placeholder assumed a `{"model_state": ...}`
-   wrapper; verified real checkpoints are a raw `state_dict` — fixed.
+   wrapper; verified real checkpoints are a raw `state_dict` - fixed.
 5. `data/processed/entity_mappings.json` now exists (drug/protein ID ->
    node index). This does NOT enable atom/residue-level attention (still
-   blocked on extracting attention inside ChemBERTa/ESM-2 — see the
+   blocked on extracting attention inside ChemBERTa/ESM-2 - see the
    NotImplementedError functions below), but it DOES enable mapping a node
-   index back to a real drug ID / UniProt ID for display — `lookup_entity_id`
+   index back to a real drug ID / UniProt ID for display - `lookup_entity_id`
    added for that.
 --------------------------------------------------------------------------------
 RESOLVED SINCE THE LAST REVISION:
    - k-hop subgraph extraction (`k_hop_subgraph`): implemented SCHEMA-AGNOSTIC
      (walks every edge type in data.edge_types, not a hard-coded subset), which
      sidesteps the review's exact worry about guessing the wrong receptive
-     field — it doesn't guess, it traverses whatever relations the given
+     field - it doesn't guess, it traverses whatever relations the given
      HeteroData actually has. Verified for EXACT correctness: an untrained
      2-layer model run on a 2-hop-extracted subgraph produces bit-identical
      embeddings (max abs diff 0.00e+00) for the seed nodes compared to running
      it on the full graph. On the current dummy graph the size reduction is
      modest (graph is small and dense); the win is expected to be much larger
-     on the real ~98K-edge graph, but that still needs measuring — see below.
+     on the real ~98K-edge graph, but that still needs measuring - see below.
    - Post-hoc cross-check (`leave_one_out_importance`,
      `compare_attention_vs_perturbation`): torch_geometric.explain.GNNExplainer
-     was tried FIRST and does NOT work out-of-the-box here — verified error:
+     was tried FIRST and does NOT work out-of-the-box here - verified error:
      "Could not compute gradients for edge masks... HGTConv's custom bipartite
      construction isn't compatible with PyG's automatic edge-mask hooks. Built
      a leave-one-out occlusion importance instead (drop one real neighbour
-     edge at a time, measure how much the drug's embedding moves) — a
+     edge at a time, measure how much the drug's embedding moves) - a
      standard, simpler alternative to gradient-based GNNExplainer that needs
      no changes to the trained model. First real comparison (Drug #0 in the
      dummy graph, `checkpoints/best_hgt_random_concat_mlp.pt`): Spearman
      rho=0.71 between attention ranking and LOO importance (p=0.07, n=7
-     neighbours — too few edges for significance, but directionally aligned).
+     neighbours - too few edges for significance, but directionally aligned).
      Report this as a per-case finding once run on real cases, not a general
      claim; rerun on several real drug-protein pairs before citing a number.
 
@@ -118,7 +118,7 @@ from torch_geometric.utils import softmax as pyg_softmax
 def load_hetero_data(path: str):
     """Load a HeteroData (.pt) file. PyTorch >=2.6 defaults weights_only=True,
     which BLOCKS loading a HeteroData (a full Python object, not just plain
-    tensors) — fall back to weights_only=False (safe here: a file the team
+    tensors) - fall back to weights_only=False (safe here: a file the team
     generated itself, not an untrusted download)."""
     try:
         return torch.load(path, weights_only=False)
@@ -127,7 +127,7 @@ def load_hetero_data(path: str):
 
 
 def describe_data(data) -> None:
-    """Print a summary of the graph structure — reads DYNAMICALLY from data,
+    """Print a summary of the graph structure - reads DYNAMICALLY from data,
     without assuming any particular node/edge type names or counts."""
     print("=== Node types ===")
     for nt in data.node_types:
@@ -149,7 +149,7 @@ def describe_data(data) -> None:
 def lookup_entity_id(entity_mappings_path: str, node_type: str, node_idx: int) -> str:
     """Reverse-lookup a node index back to its real-world ID (PubChem CID for
     drug, UniProt accession for protein) using data/processed/entity_mappings.json.
-    This is ID-level only — it does NOT provide atom/residue-level mapping
+    This is ID-level only - it does NOT provide atom/residue-level mapping
     (see map_attention_to_smiles_atoms / map_attention_to_protein_residues)."""
     with open(entity_mappings_path) as f:
         mappings = json.load(f)
@@ -162,13 +162,13 @@ def lookup_entity_id(entity_mappings_path: str, node_type: str, node_idx: int) -
 
 
 # ============================================================
-# 2. REAL PATH — attention captured directly from torch_geometric's HGTConv
+# 2. REAL PATH - attention captured directly from torch_geometric's HGTConv
 #    (review recommendation #1: don't reinvent HGT, extend the real thing)
 # ============================================================
 
 class ExplainableHGTConv(HGTConv):
     """Drop-in replacement for torch_geometric.nn.HGTConv. Changes NOTHING
-    about __init__, forward(), or parameter names/shapes — only message() is
+    about __init__, forward(), or parameter names/shapes - only message() is
     overridden, with the IDENTICAL computation, plus one line that stashes
     the post-softmax attention (alpha) which vanilla HGTConv computes and
     then discards. Because no parameter is added/renamed, a checkpoint
@@ -195,8 +195,8 @@ class ExplainableHGTConv(HGTConv):
 
 
 class ExplainableHGT(nn.Module):
-    """Mirrors src/models/hgt.py's HeteroGraphTransformer EXACTLY — same
-    submodule names, same order, same forward/encode logic — so that a
+    """Mirrors src/models/hgt.py's HeteroGraphTransformer EXACTLY - same
+    submodule names, same order, same forward/encode logic - so that a
     checkpoint saved from HeteroGraphTransformer loads here with
     strict=True. The only substitution is ExplainableHGTConv in place of
     HGTConv. Kept as a standalone class (not importing hgt.py directly) so
@@ -224,7 +224,7 @@ class ExplainableHGT(nn.Module):
 
         if decoder_cls is None:
             # Imported lazily to avoid a hard dependency on src/models/__init__.py
-            # (which has an unrelated import bug — see the review notes / README).
+            # (which has an unrelated import bug - see the review notes / README).
             from models.decoder import PairwiseDecoder
             decoder_cls = PairwiseDecoder
         self.predictor = decoder_cls(hidden_channels=hidden_channels,
@@ -256,7 +256,7 @@ def load_real_checkpoint(data, checkpoint_path: str, hidden_channels: int,
                           decoder_type: str) -> "ExplainableHGT":
     """Build an ExplainableHGT with the EXACT hyperparameters the checkpoint
     was trained with (read them off the checkpoint's tensor shapes if
-    unsure — see the 'infer hyperparameters' snippet in the module docstring
+    unsure - see the 'infer hyperparameters' snippet in the module docstring
     / README) and load it with strict=True. Raises on any key mismatch
     instead of silently falling back to strict=False, per the review's
     checklist: a shape/name mismatch here means the wrong architecture or
@@ -274,17 +274,17 @@ def extract_layer_attention(model: "ExplainableHGT", edge_index_dict: dict,
     layer from model.convs[layer].last_alpha. HGTConv concatenates every
     edge type into a single flat edge list before propagating (see
     torch_geometric.utils.hetero.construct_bipartite_edge_index), in the
-    SAME order as edge_index_dict.items() — so the offset of each edge type
+    SAME order as edge_index_dict.items() - so the offset of each edge type
     within the flat alpha tensor is just the cumulative edge count up to
     that point. Returns shape (E_this_type, heads).
     `layer=-1` (default) means the LAST HGT layer, i.e. the representation
     closest to the final prediction; `layer=0` is the first. Which layer is
-    "the" explanation is a genuine open question (see module docstring) —
+    "the" explanation is a genuine open question (see module docstring) -
     this function does not pick one for you beyond the default.
     """
     conv = model.convs[layer]
     if conv.last_alpha is None:
-        raise RuntimeError("No attention recorded yet — run a forward pass first.")
+        raise RuntimeError("No attention recorded yet - run a forward pass first.")
 
     offset = 0
     for et, ei in edge_index_dict.items():
@@ -296,10 +296,10 @@ def extract_layer_attention(model: "ExplainableHGT", edge_index_dict: dict,
 
 
 # ============================================================
-# 3. FALLBACK PATH — hand-written attention, for pipeline testing ONLY
+# 3. FALLBACK PATH - hand-written attention, for pipeline testing ONLY
 #    before a real checkpoint exists. NOT equivalent to HGT (no per-relation
 #    W_ATT/W_MSG, no semantic prior, single head) and its state_dict is
-#    INCOMPATIBLE with any HGTConv-trained checkpoint — do not present this
+#    INCOMPATIBLE with any HGTConv-trained checkpoint - do not present this
 #    as "the model's attention" in the report or Web Demo once a real
 #    checkpoint is available (see review, section II.1).
 # ============================================================
@@ -339,7 +339,7 @@ class HeteroEdgeAttention(nn.Module):
 
 
 class SimpleHeteroXAIEncoder(nn.Module):
-    """FALLBACK ONLY (see section header above) — a simplified, single-head,
+    """FALLBACK ONLY (see section header above) - a simplified, single-head,
     hand-written heterogeneous attention encoder, built dynamically from
     data.metadata(). Useful for testing extraction/visualization plumbing
     when no trained checkpoint exists yet; not a substitute for the real
@@ -369,7 +369,7 @@ class SimpleHeteroXAIEncoder(nn.Module):
 
 def run_encoder(model, data):
     """Single forward pass for the FALLBACK SimpleHeteroXAIEncoder path only
-    (ExplainableHGT needs edge_label_index too — call it directly)."""
+    (ExplainableHGT needs edge_label_index too - call it directly)."""
     with torch.no_grad():
         return model(data.x_dict, data.edge_index_dict)
 
@@ -418,10 +418,10 @@ def compute_hypothetical_attention(model, data, drug_idx: int, protein_idx: int,
     """Ask 'what attention WOULD this drug-protein pair get if it were an
     edge?'. FIXED for thread-safety (review section II.4): builds a NEW
     edge_index_dict (a shallow dict copy with only dti_edge_type's tensor
-    replaced) and passes it straight to the model — the shared `data` object
+    replaced) and passes it straight to the model - the shared `data` object
     itself is never assigned to or mutated, so concurrent requests reading
     `data` are unaffected. Works with either model type: ExplainableHGT
-    (call with the real edge_label_index too — see docstring below) or the
+    (call with the real edge_label_index too - see docstring below) or the
     fallback SimpleHeteroXAIEncoder (x_dict/edge_index_dict only).
     Returns: (new_edge_attention: float, updated_existing_attention: Tensor)
     """
@@ -508,13 +508,13 @@ def faithfulness_check(model, data, drug_idx: int, k: int = 3,
 
 
 # ============================================================
-# 3b. K-HOP SUBGRAPH EXTRACTION — for latency (review section II.3 / III.2)
+# 3b. K-HOP SUBGRAPH EXTRACTION - for latency (review section II.3 / III.2)
 # ============================================================
 
 def k_hop_subgraph(data, seed_nodes: list, num_hops: int):
     """Extract the num_hops receptive field around `seed_nodes`
     (a list of (node_type, index) pairs), across EVERY edge type in
-    data.edge_types — not a hard-coded subset. This is what makes it safe
+    data.edge_types - not a hard-coded subset. This is what makes it safe
     regardless of the final production schema (review's exact worry): it
     doesn't need to know in advance which relations matter, it just follows
     all of them. Verified for exact correctness (see module docstring):
@@ -570,7 +570,7 @@ def k_hop_subgraph(data, seed_nodes: list, num_hops: int):
 
 
 # ============================================================
-# 3c. POST-HOC CROSS-CHECK — independent of attention (review section VII)
+# 3c. POST-HOC CROSS-CHECK - independent of attention (review section VII)
 # ============================================================
 
 def leave_one_out_importance(model: "ExplainableHGT", data, drug_idx: int,
@@ -578,10 +578,10 @@ def leave_one_out_importance(model: "ExplainableHGT", data, drug_idx: int,
     """Edge importance that does NOT come from attention: drop one real
     neighbour edge of `drug_idx` at a time, recompute its embedding, and
     measure how far it moved (L2 norm) from the full-neighbourhood
-    embedding. This is leave-one-out / occlusion importance — used here
+    embedding. This is leave-one-out / occlusion importance - used here
     because torch_geometric.explain.GNNExplainer does NOT work out-of-the-box
     on this model (verified: it raises "Could not compute gradients for edge
-    masks" — HGTConv's internal bipartite construction isn't compatible with
+    masks" - HGTConv's internal bipartite construction isn't compatible with
     PyG's automatic edge-mask hooks). LOO needs no changes to the trained
     model and is a standard, well-established simpler alternative.
     Returns {protein_idx: importance_score}.
@@ -607,9 +607,9 @@ def leave_one_out_importance(model: "ExplainableHGT", data, drug_idx: int,
 def compare_attention_vs_perturbation(model: "ExplainableHGT", data, drug_idx: int,
                                        dti_edge_type=("drug", "binds", "protein")) -> dict:
     """Runs both rankings for the same drug and reports their agreement
-    (Spearman rank correlation) — the review's requested cross-check between
+    (Spearman rank correlation) - the review's requested cross-check between
     the online attention heuristic and an offline, attention-independent
-    signal. Requires `scipy`. Report per-case, not as a general claim — see
+    signal. Requires `scipy`. Report per-case, not as a general claim - see
     module docstring for the first real result and its caveat (n too small
     for significance on any single drug; aggregate over several drugs/cases
     before citing a number in the report).
@@ -627,7 +627,7 @@ def compare_attention_vs_perturbation(model: "ExplainableHGT", data, drug_idx: i
     common = [pid for pid in protein_ids if pid in loo_scores]
     if len(common) < 3:
         return {"n": len(common), "spearman_rho": None, "p_value": None,
-                "note": "Fewer than 3 neighbours — correlation not meaningful."}
+                "note": "Fewer than 3 neighbours - correlation not meaningful."}
     rho, p = spearmanr([attn_scores[p] for p in common], [loo_scores[p] for p in common])
     return {"n": len(common), "spearman_rho": rho, "p_value": p,
             "attention_ranking": sorted(common, key=lambda p: -attn_scores[p]),
@@ -645,7 +645,7 @@ def map_attention_to_smiles_atoms(*args, **kwargs):
         "ID-level mapping, not atom-level. The graph only stores a pre-encoded "
         "768-dim ChemBERTa vector per drug -> there is still no way to map "
         "attention back onto individual atoms. That needs attention extracted "
-        "INSIDE ChemBERTa (per-token), not inside HGT — genuinely separate work."
+        "INSIDE ChemBERTa (per-token), not inside HGT - genuinely separate work."
     )
 
 
@@ -661,12 +661,12 @@ def map_attention_to_protein_residues(*args, **kwargs):
 def load_trained_weights(model, checkpoint_path: str):
     raise NotImplementedError(
         "Use load_real_checkpoint(data, checkpoint_path, hidden_channels, "
-        "num_heads, num_layers, dropout, decoder_type) instead — it builds "
+        "num_heads, num_layers, dropout, decoder_type) instead - it builds "
         "the matching ExplainableHGT and calls load_state_dict(strict=True) "
         "for you. (This function is kept only so old call sites raise a "
         "clear error instead of a confusing one: earlier versions of this "
         "docstring assumed a {'model_state': ...} wrapper, but real "
-        "checkpoints are a raw state_dict — verified against "
+        "checkpoints are a raw state_dict - verified against "
         "checkpoints/best_hgt_random_concat_mlp.pt.)"
     )
 
@@ -676,11 +676,15 @@ def load_trained_weights(model, checkpoint_path: str):
 # ============================================================
 
 if __name__ == "__main__":
-    DATA_PATH = "../../data/dummy/dummy_hetero_data.pt"
+    import os
+    import sys
+    BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    sys.path.insert(0, os.path.join(BASE_DIR, "src"))
+    DATA_PATH = os.path.join(BASE_DIR, 'data', 'dummy', 'dummy_hetero_data.pt')
     data = load_hetero_data(DATA_PATH)
     describe_data(data)
 
-    CKPT_PATH = "../../checkpoints/best_hgt_random_concat_mlp.pt"
+    CKPT_PATH = os.path.join(BASE_DIR, 'checkpoints', 'best_hgt_random_concat_mlp.pt')
     if Path(CKPT_PATH).exists():
         print("\n--- REAL-CHECKPOINT PATH (ExplainableHGT) ---")
         from torch_geometric.data import HeteroData
@@ -728,7 +732,7 @@ if __name__ == "__main__":
         comparison = compare_attention_vs_perturbation(model, sub, example_drug)
         print(comparison)
     else:
-        print(f"\n(No checkpoint at {CKPT_PATH} — skipping real-checkpoint path.)")
+        print(f"\n(No checkpoint at {CKPT_PATH} - skipping real-checkpoint path.)")
 
     print("\n--- FALLBACK PATH (SimpleHeteroXAIEncoder, pipeline test only) ---")
     in_dims = {nt: data[nt].x.size(1) for nt in data.node_types}

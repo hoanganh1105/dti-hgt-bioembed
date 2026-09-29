@@ -1,6 +1,6 @@
 # models/__init__.py
 
-from .baselines import PairMLPBaseline
+from .baselines import MLPBaseline as PairMLPBaseline
 from .hgt import EdgeType, HeteroGraphTransformer
 from .decoder import PairwiseDecoder
 __all__ = [

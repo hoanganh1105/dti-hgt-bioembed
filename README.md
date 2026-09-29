@@ -276,7 +276,7 @@ The framework evaluates DTI prediction under multiple data-splitting scenarios.
 
 ## Evaluation Scenarios
 
-### S1 — Warm-Start
+### S1 - Warm-Start
 
 A standard random link split is used.
 
@@ -295,7 +295,7 @@ Drug B ── Target 3
 
 ---
 
-### S2 — Drug Cold-Start
+### S2 - Drug Cold-Start
 
 The model is evaluated on **drugs that are completely unseen during training**.
 
@@ -314,7 +314,7 @@ This scenario evaluates whether molecular representations can generalize to newl
 
 ---
 
-### S3 — Target Cold-Start
+### S3 - Target Cold-Start
 
 The model is evaluated on **protein targets that are completely unseen during training**.
 
@@ -367,9 +367,9 @@ Results will be reported separately for each evaluation scenario.
 
 | Scenario               | Model | Feature Embeddings | ROC-AUC |  PR-AUC | F1-Score |
 | ---------------------- | ----- | ------------------ | ------: | ------: | -------: |
-| S1 — Warm-start        | HGT   | ChemBERTa + ESM-2  | Pending | Pending |  Pending |
-| S2 — Drug Cold-start   | HGT   | ChemBERTa + ESM-2  | Pending | Pending |  Pending |
-| S3 — Target Cold-start | HGT   | ChemBERTa + ESM-2  | Pending | Pending |  Pending |
+| S1 - Warm-start        | HGT   | ChemBERTa + ESM-2  | Pending | Pending |  Pending |
+| S2 - Drug Cold-start   | HGT   | ChemBERTa + ESM-2  | Pending | Pending |  Pending |
+| S3 - Target Cold-start | HGT   | ChemBERTa + ESM-2  | Pending | Pending |  Pending |
 
 > **Note:** Numerical results will be updated after the final experiments are completed.
 
@@ -379,9 +379,9 @@ Results will be reported separately for each evaluation scenario.
 
 To assess the effectiveness of the proposed HGT architecture, the repository also supports baseline graph neural network architectures, including:
 
-* **RGCN — Relational Graph Convolutional Network**
-* **HAN — Heterogeneous Graph Attention Network**
-* **HGT — Heterogeneous Graph Transformer (Proposed)**
+* **RGCN - Relational Graph Convolutional Network**
+* **HAN - Heterogeneous Graph Attention Network**
+* **HGT - Heterogeneous Graph Transformer (Proposed)**
 
 The baselines can be evaluated using the same datasets, features, splits, and metrics for a fair comparison.
 
@@ -510,7 +510,7 @@ data/raw/
 
 # 👥 Contributors & Task Allocation
 
-This project is developed by students from the **Talent Program — Computer Science**,
+This project is developed by students from the **Talent Program - Computer Science**,
 **Ho Chi Minh City University of Technology (HCMUT)**.
 
 | Contributor               | Role                                 | Main Responsibilities                                                 |

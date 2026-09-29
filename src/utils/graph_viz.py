@@ -1,7 +1,7 @@
 """
 ================================================================================
-GRAPH_VIZ — Interactive 3D attention visualization (Plotly)
-Role: Member D — XAI, Demo App & Technical Report Lead
+GRAPH_VIZ - Interactive 3D attention visualization (Plotly)
+Role: Member D - XAI, Demo App & Technical Report Lead
 
 Two-tier design, per team request:
   - Node-level  (plot_node_subgraph_3d):  one drug + its attended proteins,
@@ -28,7 +28,7 @@ import plotly.graph_objects as go
 COLOR_DRUG = (108, 92, 231)      # purple  #6C5CE7
 COLOR_PROTEIN = (0, 184, 148)    # teal    #00B894
 COLOR_DISEASE = (253, 121, 168)  # pink    #FD79A8 (only used in the overview graph)
-COLOR_PREDICTED = (253, 203, 110)  # gold   #FDCB6E — new/hypothetical edge
+COLOR_PREDICTED = (253, 203, 110)  # gold   #FDCB6E - new/hypothetical edge
 
 
 def _rgb(t):
@@ -70,7 +70,7 @@ def plot_node_subgraph_3d(data, dti_attn, center_drug_idx: int,
     Node-level view for the Prediction tab: `center_drug_idx` plus every
     protein it has a real 'binds' edge to (edge color/width = attention,
     hover shows the exact score). If `predicted_protein_idx` is given, an
-    extra dashed gold edge is added for that hypothetical interaction —
+    extra dashed gold edge is added for that hypothetical interaction -
     this is how a NEW prediction gets drawn onto the graph rather than only
     ever showing edges that already existed in dummy_hetero_data.pt.
     """
@@ -148,7 +148,7 @@ def plot_graph_overview_3d(data, dti_attn, max_drugs: int = 15,
     """
     Graph-level view for the Overview tab: samples the first `max_drugs`
     drugs (by node index) and shows all of their real 'binds' edges to
-    proteins. Kept small on purpose — a full 293-edge render would be too
+    proteins. Kept small on purpose - a full 293-edge render would be too
     cluttered to read or rotate smoothly in the browser.
     """
     edge_index = data[dti_edge_type].edge_index

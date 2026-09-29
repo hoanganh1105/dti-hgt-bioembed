@@ -1,6 +1,6 @@
 """
-DTI Predictor — Web Demo (Gradio)
-Role: Member D — XAI, Demo App & Technical Report Lead
+DTI Predictor - Web Demo (Gradio)
+Role: Member D - XAI, Demo App & Technical Report Lead
 
 Two tabs, per team request:
   - Overview:   model evaluation metrics (placeholder until Member C's
@@ -11,7 +11,7 @@ Two tabs, per team request:
                 for it (the hypothetical/predicted interaction).
 
 Install: pip install torch torch_geometric gradio plotly networkx
-Run:     python app/dti_app.py
+Run:     python app/app.py
 """
 
 import os
@@ -31,7 +31,7 @@ from utils.graph_viz import plot_node_subgraph_3d, plot_graph_overview_3d
 # 1. LOAD DATA + MODEL ONCE AT STARTUP
 # ============================================================
 
-DATA_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "dummy_hetero_data.pt")
+DATA_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "dummy", "dummy_hetero_data.pt")
 HIDDEN = 64
 DTI_EDGE = ("drug", "binds", "protein")
 

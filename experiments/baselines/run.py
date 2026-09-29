@@ -9,7 +9,7 @@ Scenarios:
 Usage (from project root):
     python -m experiments.baselines.run --config experiments/configs/baselines.yaml
     python -m experiments.baselines.run --config experiments/configs/baselines.yaml --scenarios S1
-    python -m experiments.baselines.run --config experiments/configs/baselines.yaml --epochs 20
+    python -m experiments.baselines.run --config experiments/configs/baselines.yaml --models HGT --hgt_hidden 96
 """
 from __future__ import annotations
 
@@ -28,6 +28,7 @@ import yaml
 from torch_geometric.data import HeteroData
 
 from src.models.baselines import MLPBaseline, RGCNBaseline, HANBaseline
+from src.models.hgt import HeteroGraphTransformer
 from src.utils.metrics import (
     compute_link_pred_metrics,
     bootstrap_ci,
@@ -233,6 +234,8 @@ def build_model(name: str, data: HeteroData, cfg: dict):
         return RGCNBaseline(metadata, in_dims, **mcfg)
     if name == "HAN":
         return HANBaseline(metadata, in_dims, **mcfg)
+    if name == "HGT":
+        return HeteroGraphTransformer(data=data, **mcfg)
     raise ValueError(f"Unknown model: {name}")
 
 
@@ -241,7 +244,7 @@ def build_model(name: str, data: HeteroData, cfg: dict):
 # ===========================================================================
 def plot_scenario_comparison(all_results, metric, out_path):
     """
-    Bar chart: scenario (x-group) × model (bar).
+    Bar chart: scenario (x-group) x model (bar).
     Legend placed OUTSIDE the plot area on the right to avoid overlap.
     """
     plt = set_paper_style()
@@ -251,7 +254,6 @@ def plot_scenario_comparison(all_results, metric, out_path):
     x = np.arange(len(scenarios))
     w = 0.75 / len(models)
 
-    # Wider figure to reserve space for the outside legend
     fig, ax = plt.subplots(figsize=(8.0, 4.2))
 
     for i, m in enumerate(models):
@@ -269,7 +271,6 @@ def plot_scenario_comparison(all_results, metric, out_path):
             color=_color(i), edgecolor="black", linewidth=0.5,
             label=m, error_kw={"elinewidth": 0.8, "ecolor": "0.3"},
         )
-        # Value labels with extra offset to clear error bars
         for b, v, e in zip(bars, vals, errs):
             if not np.isnan(v):
                 ax.text(
@@ -286,7 +287,6 @@ def plot_scenario_comparison(all_results, metric, out_path):
     ax.set_ylim(0, 1.1)
     ax.set_title(f"{metric.upper()} across scenarios - Test Set", pad=10)
 
-    # ---- KEY: legend outside on the right ----
     ax.legend(
         title="Model",
         loc="upper left",
@@ -325,6 +325,12 @@ def main():
     ap.add_argument("--device", type=str, default=None)
     ap.add_argument("--scenarios", nargs="+", default=None,
                     help="Subset of S1 S2 S3. Default: from config.")
+    ap.add_argument("--ckpt_dir", type=str, default=None,
+                    help="Override checkpoint output dir")
+    ap.add_argument("--models", nargs="+", default=None,
+                    help="Subset of models to train (e.g. --models HGT)")
+    ap.add_argument("--hgt_hidden", type=int, default=None,
+                    help="Override HGT hidden_channels")
     args = ap.parse_args()
 
     overrides = {
@@ -340,6 +346,14 @@ def main():
     scenarios = args.scenarios or cfg["data"].get("scenarios", ["S1"])
     print(f"[Config] Scenarios: {scenarios}")
 
+    if args.models:
+        cfg["models"] = {k: v for k, v in cfg["models"].items() if k in args.models}
+        print(f"[Config] Models filtered: {list(cfg['models'].keys())}")
+
+    if args.hgt_hidden and "HGT" in cfg["models"]:
+        cfg["models"]["HGT"]["hidden_channels"] = args.hgt_hidden
+        print(f"[Config] HGT hidden_channels = {args.hgt_hidden}")
+
     dev = cfg["training"].get("device", "auto")
     if dev == "auto":
         dev = "cuda" if torch.cuda.is_available() else "cpu"
@@ -351,7 +365,10 @@ def main():
 
     exp_dir = Path(__file__).resolve().parent
     fig_dir = exp_dir / cfg["output"]["figures_dir"]
-    ckpt_dir = exp_dir / cfg["output"]["checkpoints_dir"]
+    if args.ckpt_dir:
+        ckpt_dir = Path(args.ckpt_dir)
+    else:
+        ckpt_dir = exp_dir / cfg["output"]["checkpoints_dir"]
     fig_dir.mkdir(parents=True, exist_ok=True)
     ckpt_dir.mkdir(parents=True, exist_ok=True)
 
@@ -450,7 +467,7 @@ def main():
 
         flat = flatten_for_heatmap(all_results)
         plot_heatmap(flat, cdir / "fig_heatmap_all.pdf",
-                     title="All scenarios × models")
+                     title="All scenarios x models")
 
     # 5. Save metrics
     metrics_json = exp_dir / cfg["output"]["metrics_json"]

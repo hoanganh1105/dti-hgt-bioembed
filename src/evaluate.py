@@ -208,7 +208,8 @@ def evaluate_case(
         mp_edge_index_dict = {
             key: value.to(device)
             for key, value in build_message_passing_graph(
-                train_pos
+                train_pos,
+                data,
             ).items()
         }
 

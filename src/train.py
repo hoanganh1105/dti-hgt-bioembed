@@ -243,19 +243,47 @@ def cold_node_split(
     return tuple(result)
 
 
+DTI_EDGE_TYPES = (
+    ("drug", "binds", "protein"),
+    ("protein", "rev_binds", "drug"),
+)
+
+
+def auxiliary_edges(data: HeteroData) -> Dict[EdgeType, torch.Tensor]:
+    """Non-DTI relations (drug-drug, protein-disease, ...).
+
+    They carry no DTI labels, so they are safe to expose to message passing.
+    The ("protein", "rev_binds", "drug") edges stored in the graph file are
+    built from ALL labelled pairs (negatives/val/test included) and must NOT
+    be used; they are rebuilt from train positives below.
+    """
+    return {
+        et: data[et].edge_index
+        for et in data.edge_types
+        if et not in DTI_EDGE_TYPES
+    }
+
+
 def build_message_passing_graph(
     train_pos_edges: torch.Tensor,
+    data: HeteroData = None,
 ) -> Dict[EdgeType, torch.Tensor]:
-    """Expose training positives only to HGT message passing."""
+    """Expose training positives (+ optional auxiliary relations) to HGT."""
     reverse_edges = torch.stack(
         [train_pos_edges[1], train_pos_edges[0]],
         dim=0,
     )
 
-    return {
+    mp = {
         ("drug", "binds", "protein"): train_pos_edges,
         ("protein", "rev_binds", "drug"): reverse_edges,
     }
+
+    if data is not None:
+        for et, ei in auxiliary_edges(data).items():
+            mp[et] = ei.to(train_pos_edges.device)
+
+    return mp
 
 
 def make_supervised_edges(
@@ -424,6 +452,7 @@ TRAIN_CONFIG = dict(
     dropout=0.40,
     lr=5e-4,
     weight_decay=1e-3,
+    sup_ratio=0.30,  # HGT: share of train positives used as labels each epoch
 )
 
 
@@ -438,6 +467,7 @@ def train_one(
     dropout: float = 0.30,
     lr: float = 1e-3,
     weight_decay: float = 1e-4,
+    sup_ratio: float = 0.30,
     epochs: int = 100,
     train_ratio: float = 0.70,
     val_ratio: float = 0.15,
@@ -475,7 +505,7 @@ def train_one(
 
     mp_edge_index_dict = {
         key: value.to(device)
-        for key, value in build_message_passing_graph(train_pos).items()
+        for key, value in build_message_passing_graph(train_pos, data).items()
     }
 
     if model_kind == "hgt":
@@ -545,18 +575,39 @@ def train_one(
         optimizer.zero_grad(set_to_none=True)
 
         if model_kind == "hgt":
-            logits = model(
-                x_dict,
-                mp_edge_index_dict,
-                train_edges,
+            # Disjoint split: labels are NEVER also message-passing edges,
+            # otherwise the model just learns "edge exists -> positive".
+            perm = torch.randperm(n_pos)
+            n_sup = min(max(1, int(round(sup_ratio * n_pos))), n_pos - 1)
+            sup_pos = train_pos[:, perm[:n_sup]].to(device)
+            mp_pos = train_pos[:, perm[n_sup:]].to(device)
+
+            ep_mp = {
+                k: v.to(device)
+                for k, v in build_message_passing_graph(mp_pos, data).items()
+            }
+            ep_edges, ep_labels = make_supervised_edges(
+                sup_pos,
+                train_neg.to(device),
             )
+            ep_criterion = nn.BCEWithLogitsLoss(
+                pos_weight=torch.tensor(
+                    [n_neg / n_sup],
+                    dtype=torch.float32,
+                    device=device,
+                )
+            )
+
+            logits = model(x_dict, ep_mp, ep_edges)
+            loss = ep_criterion(logits, ep_labels)
+            log_mp, log_pos = ep_mp, sup_pos
         else:
             logits = model(
                 x_dict,
                 train_edges,
             )
-
-        loss = criterion(logits, train_labels)
+            loss = criterion(logits, train_labels)
+            log_mp, log_pos = mp_edge_index_dict, train_pos
         loss.backward()
 
         torch.nn.utils.clip_grad_norm_(
@@ -579,8 +630,8 @@ def train_one(
                 model,
                 model_kind,
                 x_dict,
-                mp_edge_index_dict,
-                train_pos,
+                log_mp,
+                log_pos,
                 train_neg,
             )
 

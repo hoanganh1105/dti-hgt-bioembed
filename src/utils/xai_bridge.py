@@ -1,21 +1,15 @@
 """
 xai_bridge.py  -  Model/Evaluation side of the XAI hand-off.
-Vị trí đề xuất: src/utils/xai_bridge.py  (chạy với src/ nằm trong sys.path,
-giống evaluate.py / train.py).
+Vị trí: src/utils/xai_bridge.py  (chạy với src/ nằm trong sys.path).
 
-Việc file này làm (thay cho `load_trained_weights` đang raise NotImplementedError):
-  1. build_mp_context()   : dựng lại ĐÚNG split + đồ thị message passing như
-                            lúc train/evaluate (cùng seed, cùng train_ratio...).
-  2. load_xai_model()     : nạp checkpoint vào ExplainableHGT với hyper-parameter
-                            lấy trực tiếp từ TRAIN_CONFIG (không chép tay).
-  3. verify_parity()      : chứng minh ExplainableHGT cho logits GIỐNG HỆT
-                            HeteroGraphTransformer + attention softmax hợp lệ.
-  4. predict_pair()       : điểm thật (thay cho "mock score") cho app.
-
-Chạy kiểm tra:
-    cd src
-    python -m utils.xai_bridge --graph ../data/processed/real_hetero_data.pt \
-        --checkpoint-dir ../checkpoints --split random --decoder concat_mlp
+FIX (so với bản cũ):
+  - build_mp_context() gọi build_message_passing_graph với ĐÚNG thứ tự
+    keyword (data=..., train_pos_dti=..., graph_version=...) — bản cũ
+    truyền vị trí (train_pos, data) nên sai tham số.
+  - Thêm tham số graph_version, mặc định "v1". Với graph có DISEASE phải
+    truyền graph_version="v2" khớp lúc train, nếu không metadata edge type
+    sẽ khác → load_state_dict(strict=True) fail.
+  - verify_parity / main cũng nhận graph_version để đồng bộ.
 """
 from __future__ import annotations
 
@@ -30,10 +24,12 @@ from torch_geometric.data import HeteroData
 
 from train import (
     TRAIN_CONFIG,
-    build_message_passing_graph,
     build_split,
     make_supervised_edges,
 )
+# Import thẳng từ graph_builder, không mượn qua train — tránh nhầm signature.
+from graph_builder import build_message_passing_graph
+
 from utils.xai import (
     ExplainableHGT,
     extract_layer_attention,
@@ -45,7 +41,7 @@ EdgeType = Tuple[str, str, str]
 
 
 # ---------------------------------------------------------------------------
-# 1. Split + message-passing graph (phải trùng evaluate.py)
+# 1. Split + message-passing graph
 # ---------------------------------------------------------------------------
 def build_mp_context(
     data: HeteroData,
@@ -53,8 +49,9 @@ def build_mp_context(
     seed: int = 42,
     train_ratio: float = 0.70,
     val_ratio: float = 0.15,
+    graph_version: str = "v1",          # "v1": drug-protein | "v2": có disease
 ) -> Dict[str, object]:
-    """Dựng lại split và mp_edge_index_dict đúng như evaluate.evaluate_case."""
+    """Dựng lại split + mp_edge_index_dict y như evaluate.py / train.py."""
     (train_pos, train_neg, val_pos, val_neg,
      test_pos, test_neg) = build_split(
         data=data,
@@ -63,17 +60,30 @@ def build_mp_context(
         val_ratio=val_ratio,
         seed=seed,
     )
+
+    mp_edge_index_dict = build_message_passing_graph(
+        data=data,
+        train_pos_dti=train_pos,
+        graph_version=graph_version,        # FIX: đúng keyword + có version
+    )
+
     return dict(
         train_pos=train_pos, train_neg=train_neg,
         val_pos=val_pos, val_neg=val_neg,
         test_pos=test_pos, test_neg=test_neg,
-        mp_edge_index_dict=build_message_passing_graph(train_pos, data),
+        mp_edge_index_dict=mp_edge_index_dict,
     )
 
 
-def build_mp_data(data: HeteroData, mp_edge_index_dict: Dict[EdgeType, torch.Tensor]) -> HeteroData:
-    """HeteroData chỉ chứa feature + cạnh message passing (train positives).
-    Dùng làm đầu vào cho k_hop_subgraph / TokenExplainer."""
+def build_mp_data(
+    data: HeteroData,
+    mp_edge_index_dict: Dict[EdgeType, torch.Tensor],
+) -> HeteroData:
+    """HeteroData feature + cạnh message passing (train positives).
+    Giữ MỌI node type / edge type có trong mp_edge_index_dict — kể cả
+    ("drug","treats","disease") / ("protein","associates","disease") nếu
+    graph_version="v2" sinh ra chúng, vì TokenExplainer._context dùng
+    k_hop_subgraph quét toàn bộ edge_types."""
     mp = HeteroData()
     for nt in data.node_types:
         mp[nt].x = data[nt].x
@@ -83,15 +93,30 @@ def build_mp_data(data: HeteroData, mp_edge_index_dict: Dict[EdgeType, torch.Ten
 
 
 # ---------------------------------------------------------------------------
-# 2. Load checkpoint (thay load_trained_weights)
+# 2. Load checkpoint
 # ---------------------------------------------------------------------------
-def checkpoint_path(checkpoint_dir: str, split_mode: str, decoder_type: str,
-                    model_kind: str = "hgt") -> Path:
-    """Cùng quy ước tên với evaluate.resolve_checkpoint_path."""
-    p = Path(checkpoint_dir) / f"best_{model_kind}_{split_mode}_{decoder_type}.pt"
-    if not p.exists():
-        raise FileNotFoundError(f"Checkpoint not found: {p}")
-    return p
+def checkpoint_path(
+    checkpoint_dir: str,
+    split_mode: str,
+    decoder_type: str,
+    model_kind: str = "hgt",
+    graph_version: Optional[str] = None,
+) -> Path:
+    """Cùng quy ước tên với evaluate.resolve_checkpoint_path.
+    Nếu train.py lưu theo checkpoints/<graph_version>/best_..., ưu tiên
+    đường đó; fallback về checkpoints/best_... cho các checkpoint cũ."""
+    p_root = Path(checkpoint_dir)
+    if graph_version:
+        cand = p_root / graph_version / f"best_{model_kind}_{split_mode}_{decoder_type}.pt"
+        if cand.exists():
+            return cand
+    p_flat = p_root / f"best_{model_kind}_{split_mode}_{decoder_type}.pt"
+    if p_flat.exists():
+        return p_flat
+    raise FileNotFoundError(
+        f"Checkpoint not found in {p_root} "
+        f"(tried {graph_version}/{p_flat.name} and {p_flat.name})"
+    )
 
 
 def load_xai_model(
@@ -99,19 +124,19 @@ def load_xai_model(
     split_mode: str = "random",
     decoder_type: str = "concat_mlp",
     checkpoint_dir: str = "checkpoints",
+    graph_version: Optional[str] = None,
     cfg: Optional[dict] = None,
 ) -> ExplainableHGT:
-    """ExplainableHGT + strict=True, hyper-parameter từ TRAIN_CONFIG.
-
-    LƯU Ý: `data` phải là HeteroData ĐẦY ĐỦ (cùng metadata với lúc train),
-    vì tên tham số của HGTConv phụ thuộc vào data.metadata(). Đừng truyền
-    đồ thị con chỉ có 2 edge type nếu checkpoint train trên đồ thị nhiều hơn.
-    """
+    """ExplainableHGT + strict=True, hyper-param từ TRAIN_CONFIG.
+    `data` PHẢI có cùng metadata node/edge type với lúc train (kể cả disease),
+    vì tên tham số HGTConv phụ thuộc data.metadata()."""
     cfg = cfg or TRAIN_CONFIG
-    path = checkpoint_path(checkpoint_dir, split_mode, decoder_type)
+    path = checkpoint_path(
+        checkpoint_dir, split_mode, decoder_type,
+        model_kind="hgt", graph_version=graph_version,
+    )
     return load_real_checkpoint(
-        data,
-        str(path),
+        data, str(path),
         hidden_channels=cfg["hidden_channels"],
         num_heads=cfg["num_heads"],
         num_layers=cfg["num_layers"],
@@ -121,7 +146,7 @@ def load_xai_model(
 
 
 # ---------------------------------------------------------------------------
-# 3. Điểm thật cho một cặp (drug, protein) - thay mock score trong app
+# 3. Điểm thật cho một cặp (drug, protein)
 # ---------------------------------------------------------------------------
 @torch.no_grad()
 def predict_pair(
@@ -138,7 +163,7 @@ def predict_pair(
 
 
 # ---------------------------------------------------------------------------
-# 4. Parity check: ExplainableHGT  ==  HeteroGraphTransformer
+# 4. Parity check
 # ---------------------------------------------------------------------------
 @torch.no_grad()
 def verify_parity(
@@ -146,19 +171,16 @@ def verify_parity(
     split_mode: str = "random",
     decoder_type: str = "concat_mlp",
     checkpoint_dir: str = "checkpoints",
+    graph_version: str = "v1",
     seed: int = 42,
     atol: float = 1e-5,
 ) -> Dict[str, object]:
-    """So sánh trên toàn bộ test set:
-       - logits của HeteroGraphTransformer (đường evaluate.py)
-       - logits của ExplainableHGT (đường XAI / app)
-       - ROC/PR-AUC của hai đường
-       - attention mỗi layer: tổng theo (node đích, head) phải = 1
-    """
     from models import HeteroGraphTransformer
 
     cfg = TRAIN_CONFIG
-    ctx = build_mp_context(data, split_mode, seed)
+    ctx = build_mp_context(
+        data, split_mode, seed, graph_version=graph_version,
+    )
     mp = ctx["mp_edge_index_dict"]
     x_dict = {nt: data[nt].x for nt in data.node_types}
     eli, labels = make_supervised_edges(ctx["test_pos"], ctx["test_neg"])
@@ -171,11 +193,16 @@ def verify_parity(
         dropout=cfg["dropout"],
         decoder_type=decoder_type,
     )
-    path = checkpoint_path(checkpoint_dir, split_mode, decoder_type)
+    path = checkpoint_path(
+        checkpoint_dir, split_mode, decoder_type,
+        model_kind="hgt", graph_version=graph_version,
+    )
     ref.load_state_dict(torch.load(path, map_location="cpu", weights_only=True))
     ref.eval()
 
-    xai = load_xai_model(data, split_mode, decoder_type, checkpoint_dir)
+    xai = load_xai_model(
+        data, split_mode, decoder_type, checkpoint_dir, graph_version,
+    )
 
     a = ref(x_dict, mp, eli)
     b = xai(x_dict, mp, eli)
@@ -192,41 +219,52 @@ def verify_parity(
         "pr_auc_xai": float(average_precision_score(y, pb)),
     }
 
-    # attention sanity: softmax theo node đích phải cộng = 1 (mỗi head)
     attn_ok = []
     for i, conv in enumerate(xai.convs):
         alpha, idx = conv.last_alpha, conv.last_alpha_index
-        sums = torch.zeros(int(idx.max()) + 1, alpha.size(1)).index_add_(0, idx.cpu(), alpha.cpu())
+        sums = torch.zeros(int(idx.max()) + 1, alpha.size(1)).index_add_(
+            0, idx.cpu(), alpha.cpu()
+        )
         nz = sums[sums > 0]
         attn_ok.append(bool(torch.allclose(nz, torch.ones_like(nz), atol=1e-4)))
     res["attention_softmax_ok_per_layer"] = attn_ok
 
     dti_attn = extract_layer_attention(xai, mp, DTI, layer=-1)
     res["dti_attention_shape"] = tuple(dti_attn.shape)
-    res["dti_attention_edges_match_train_pos"] = dti_attn.size(0) == ctx["train_pos"].size(1)
+    res["dti_attention_edges_match_train_pos"] = (
+        dti_attn.size(0) == ctx["train_pos"].size(1)
+    )
     return res
 
 
 def main() -> None:
     from evaluate import load_graph
 
-    ap = argparse.ArgumentParser(description="Parity check ExplainableHGT vs HeteroGraphTransformer")
+    ap = argparse.ArgumentParser(
+        description="Parity check ExplainableHGT vs HeteroGraphTransformer"
+    )
     ap.add_argument("--graph", default="data/processed/real_hetero_data.pt")
     ap.add_argument("--checkpoint-dir", default="checkpoints")
-    ap.add_argument("--split", default="random", choices=["random", "cold_drug", "cold_protein"])
+    ap.add_argument("--graph-version", default="v1", choices=["v1", "v2"],
+                    help="v2 = graph có disease")
+    ap.add_argument("--split", default="random",
+                    choices=["random", "cold_drug", "cold_protein"])
     ap.add_argument("--decoder", default="concat_mlp",
                     choices=["concat_mlp", "dot", "bilinear", "hadamard_mlp"])
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
 
     data = load_graph(args.graph)
-    res = verify_parity(data, args.split, args.decoder, args.checkpoint_dir, args.seed)
+    res = verify_parity(
+        data, args.split, args.decoder,
+        args.checkpoint_dir, args.graph_version, args.seed,
+    )
     print("=" * 60)
     for k, v in res.items():
         print(f"  {k:<40}: {v}")
     print("=" * 60)
     ok = res["logits_match"] and all(res["attention_softmax_ok_per_layer"])
-    print("PARITY OK" if ok else "PARITY FAILED - kiểm tra hyper-parameter/tên tham số")
+    print("PARITY OK" if ok else "PARITY FAILED — kiểm tra hyper-param/tên tham số")
     if not ok:
         raise SystemExit(1)
 

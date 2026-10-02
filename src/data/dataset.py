@@ -75,7 +75,20 @@ class DTIDataPipeline:
         self.config = config
         self.config.raw_dir.mkdir(parents=True, exist_ok=True)
         self.config.processed_dir.mkdir(parents=True, exist_ok=True)
-        self.extractor = BioFeatureExtractor()
+        self._extractor: Optional[BioFeatureExtractor] = None
+
+    @property
+    def extractor(self) -> BioFeatureExtractor:
+        """
+        Lazy-loaded: ChemBERTa/ESM-2/SapBERT are only downloaded/loaded on
+        first actual use (build_graph), not just from instantiating the
+        pipeline. Lets callers that only need fetch_or_load_raw()/
+        standardize() - e.g. graph_stats.py - skip paying the model-loading
+        cost entirely.
+        """
+        if self._extractor is None:
+            self._extractor = BioFeatureExtractor()
+        return self._extractor
 
     def fetch_or_load_raw(self) -> pd.DataFrame:
         raw_csv = self.config.raw_dir / "dti_raw.csv"

@@ -63,6 +63,14 @@ class BiologicalStandardizer:
         if not raw_fasta or not isinstance(raw_fasta, str):
             return None
         clean_seq = "".join(raw_fasta.split()).upper()
+        # Strip a trailing '*' (stop-codon marker) - standard notation in
+        # sequences translated directly from gene/transcript records (e.g.
+        # Ensembl-sourced datasets like HuRI), harmless to strip even when
+        # absent (e.g. UniProt-style FASTA from BindingDB never has it).
+        # Found via diagnostics.py: ALL of HuRI's PPI sequences were being
+        # rejected by this check for exactly this reason, producing silent
+        # 0 protein-interacts-protein edges with no error.
+        clean_seq = clean_seq.rstrip("*")
         if not (min_len <= len(clean_seq) <= max_len):
             return None
         if not set(clean_seq).issubset(cls.STANDARD_AMINO_ACIDS):

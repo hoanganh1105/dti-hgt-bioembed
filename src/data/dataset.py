@@ -63,6 +63,14 @@ class BiologicalStandardizer:
         if not raw_fasta or not isinstance(raw_fasta, str):
             return None
         clean_seq = "".join(raw_fasta.split()).upper()
+        # Strip a trailing '*' (stop-codon marker) - standard notation in
+        # sequences translated directly from gene/transcript records (e.g.
+        # Ensembl-sourced datasets like HuRI), harmless to strip even when
+        # absent (e.g. UniProt-style FASTA from BindingDB never has it).
+        # Found via diagnostics.py: ALL of HuRI's PPI sequences were being
+        # rejected by this check for exactly this reason, producing silent
+        # 0 protein-interacts-protein edges with no error.
+        clean_seq = clean_seq.rstrip("*")
         if not (min_len <= len(clean_seq) <= max_len):
             return None
         if not set(clean_seq).issubset(cls.STANDARD_AMINO_ACIDS):
@@ -75,7 +83,20 @@ class DTIDataPipeline:
         self.config = config
         self.config.raw_dir.mkdir(parents=True, exist_ok=True)
         self.config.processed_dir.mkdir(parents=True, exist_ok=True)
-        self.extractor = BioFeatureExtractor()
+        self._extractor: Optional[BioFeatureExtractor] = None
+
+    @property
+    def extractor(self) -> BioFeatureExtractor:
+        """
+        Lazy-loaded: ChemBERTa/ESM-2/SapBERT are only downloaded/loaded on
+        first actual use (build_graph), not just from instantiating the
+        pipeline. Lets callers that only need fetch_or_load_raw()/
+        standardize() - e.g. graph_stats.py - skip paying the model-loading
+        cost entirely.
+        """
+        if self._extractor is None:
+            self._extractor = BioFeatureExtractor()
+        return self._extractor
 
     def fetch_or_load_raw(self) -> pd.DataFrame:
         raw_csv = self.config.raw_dir / "dti_raw.csv"

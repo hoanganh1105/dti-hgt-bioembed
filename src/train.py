@@ -423,6 +423,7 @@ TRAIN_CONFIG = dict(
     dropout=0.40,
     lr=5e-4,
     weight_decay=1e-3,
+    sup_ratio=0.30,  # HGT: share of train positives used as labels each epoch
 )
 
 
@@ -438,6 +439,7 @@ def train_one(
     dropout: float = 0.30,
     lr: float = 1e-3,
     weight_decay: float = 1e-4,
+    sup_ratio: float = 0.30,
     epochs: int = 100,
     train_ratio: float = 0.70,
     val_ratio: float = 0.15,
@@ -594,8 +596,8 @@ def train_one(
                 model,
                 model_kind,
                 x_dict,
-                mp_edge_index_dict,
-                train_pos,
+                log_mp,
+                log_pos,
                 train_neg,
             )
 

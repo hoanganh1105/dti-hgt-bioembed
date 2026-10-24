@@ -1,197 +1,742 @@
-"""
-DTI Predictor - Web Demo (Gradio)
-Role: Member D - XAI, Demo App & Technical Report Lead
+"""Interactive DTI demo backed by a trained HGT checkpoint.
 
-Two tabs, per team request:
-  - Overview:   model evaluation metrics (placeholder until Member C's
-                results are ready) + a graph-level 3D overview.
-  - Prediction: pick a drug/protein pair, get a (mock) binding score plus
-                a node-level 3D attention subgraph. If the pair is NOT an
-                existing edge in the graph, a new dashed gold edge is drawn
-                for it (the hypothetical/predicted interaction).
-
-Install: pip install torch torch_geometric gradio plotly networkx
-Run:     python app/app.py
+Set DTI_DATA_PATH when the real graph is stored outside the repository. The
+graph and checkpoint are loaded locally; no biomedical data is uploaded.
 """
 
-import os
-import sys
+import html
+import csv
+import hashlib
 import json
-
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
+import os
+import re
+import sys
+from functools import lru_cache
+from pathlib import Path
 
 import gradio as gr
 
-from utils.xai import (
-    load_hetero_data, SimpleHeteroXAIEncoder, run_encoder,
-    predict_binding_score, compute_hypothetical_attention,
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from utils.xai import (  # noqa: E402
+    DTI,
+    TokenExplainer,
+    align_data_to_checkpoint,
+    build_inference_context,
+    compute_hypothetical_attention,
+    extract_layer_attention,
+    load_hetero_data,
+    load_real_checkpoint,
+    map_attention_to_protein_residues,
+    map_attention_to_smiles_atoms,
+    predict_pair,
+    prepare_pdb_structure,
+    map_pdb_chain_to_sequence,
+    render_pdb_pocket_3d,
+    render_residue_attribution_3d,
+    render_unscored_protein_3d,
+    find_protein_structure,
 )
-from utils.graph_viz import plot_node_subgraph_3d, plot_graph_overview_3d
+from utils.graph_viz import plot_graph_overview_3d, plot_node_subgraph_3d  # noqa: E402
 
-# ============================================================
-# 1. LOAD DATA + MODEL ONCE AT STARTUP
-# ============================================================
 
-DATA_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "dummy", "dummy_hetero_data.pt")
-HIDDEN = 64
-DTI_EDGE = ("drug", "binds", "protein")
+DATA_PATH = Path(os.environ.get("DTI_DATA_PATH", ROOT / "data/processed/real_hetero_data.pt"))
+MAPPINGS_PATH = Path(os.environ.get("DTI_ENTITY_MAPPINGS", ROOT / "data/processed/entity_mappings.json"))
+CHECKPOINT_PATH = ROOT / "checkpoints/best_hgt_cold_drug_bilinear.pt"
+SPLIT_MODE = "cold_drug"
+GRAPH_VERSION = os.environ.get("DTI_GRAPH_VERSION", "v1")
+SEED = int(os.environ.get("DTI_SEED", "42"))
+HIDDEN_CHANNELS = int(os.environ.get("DTI_HIDDEN_CHANNELS", "96"))
+NUM_HEADS = int(os.environ.get("DTI_NUM_HEADS", "4"))
+NUM_LAYERS = int(os.environ.get("DTI_NUM_LAYERS", "2"))
+DROPOUT = float(os.environ.get("DTI_DROPOUT", "0.4"))
+DECODER_TYPE = os.environ.get("DTI_DECODER", "bilinear")
 
-DATA = load_hetero_data(DATA_PATH)
-IN_DIMS = {nt: DATA[nt].x.size(1) for nt in DATA.node_types}
-MODEL = SimpleHeteroXAIEncoder(DATA.metadata(), IN_DIMS, hidden=HIDDEN)
-# TODO: load_trained_weights(MODEL, "checkpoint.pt")  # once Member B ships one
-OUT_DICT, ATTN_DICT = run_encoder(MODEL, DATA)
-DTI_ATTN = ATTN_DICT[DTI_EDGE]
 
-N_DRUGS = DATA["drug"].x.size(0)
-N_PROTEINS = DATA["protein"].x.size(0)
+def _require_file(path: Path, description: str) -> None:
+    if not path.is_file():
+        raise FileNotFoundError(
+            f"{description} not found: {path}. Set the corresponding DTI_*_PATH environment variable."
+        )
 
-# TODO: replace with Member C's real evaluation numbers once available (Week 44-45+)
-METRICS_PATH = os.path.join(
-    os.path.dirname(__file__),
-    "..",
-    "experiments",
-    "baselines",
-    "metrics_v2_96_4models.json",
+
+_require_file(DATA_PATH, "Heterogeneous graph")
+_require_file(MAPPINGS_PATH, "Entity mapping")
+_require_file(CHECKPOINT_PATH, "Trained HGT checkpoint")
+
+RAW_DATA = load_hetero_data(DATA_PATH)
+INFERENCE_DATA = build_inference_context(
+    RAW_DATA, split_mode=SPLIT_MODE, seed=SEED, graph_version=GRAPH_VERSION
 )
+INFERENCE_DATA = align_data_to_checkpoint(INFERENCE_DATA, CHECKPOINT_PATH)
+MODEL = load_real_checkpoint(
+    INFERENCE_DATA,
+    CHECKPOINT_PATH,
+    hidden_channels=HIDDEN_CHANNELS,
+    num_heads=NUM_HEADS,
+    num_layers=NUM_LAYERS,
+    dropout=DROPOUT,
+    decoder_type=DECODER_TYPE,
+)
+
+with MAPPINGS_PATH.open(encoding="utf-8") as stream:
+    ENTITY_MAPPINGS = json.load(stream)
+
+
+def _mapping_for(node_type: str):
+    mapping = ENTITY_MAPPINGS.get(node_type)
+    if mapping is None and node_type == "protein":
+        mapping = ENTITY_MAPPINGS.get("target")
+    if not isinstance(mapping, dict):
+        raise ValueError(f"No '{node_type}' entity mapping is available in {MAPPINGS_PATH}.")
+    return mapping
+
+
+def _resolve_index(raw_id, node_type: str) -> int:
+    text = str(raw_id or "").strip()
+    if not text:
+        raise ValueError(f"Enter a {node_type} identifier.")
+    mapping = _mapping_for(node_type)
+    if text in mapping:
+        return int(mapping[text])
+    # Drug IDs are stored as floating-point strings in some mapping exports.
+    try:
+        numeric_id = float(text)
+        matches = [int(idx) for key, idx in mapping.items() if float(key) == numeric_id]
+    except ValueError:
+        matches = []
+    if len(matches) == 1:
+        return matches[0]
+    raise ValueError(f"Unknown {node_type} identifier: {text}.")
+
+
+def _external_id(node_type: str, node_idx: int) -> str:
+    return next((str(key) for key, value in _mapping_for(node_type).items()
+                 if int(value) == node_idx), f"index {node_idx}")
+
+
+def _attention_snapshot():
+    with MODEL.inference_lock:
+        MODEL.eval()
+        MODEL.encode(INFERENCE_DATA.x_dict, INFERENCE_DATA.edge_index_dict)
+        return extract_layer_attention(MODEL, INFERENCE_DATA.edge_index_dict, DTI).mean(-1)
+
+
+DTI_ATTENTION = _attention_snapshot()
+N_DRUGS = INFERENCE_DATA["drug"].num_nodes
+N_PROTEINS = INFERENCE_DATA["protein"].num_nodes
 
 
 def load_model_metrics():
-    with open(METRICS_PATH, "r") as f:
-        results = json.load(f)
-
+    path = ROOT / "experiments/baselines/metrics_v2_96_4models.json"
+    if not path.is_file():
+        return {}
+    with path.open(encoding="utf-8") as stream:
+        results = json.load(stream)
     return {
-        "ROC-AUC (Warm-start)": results["S1"]["HGT"]["test"]["auroc"],
-        "PR-AUC (Warm-start)": results["S1"]["HGT"]["test"]["auprc"],
-
-        "ROC-AUC (Drug Cold-start)": results["S2"]["HGT"]["test"]["auroc"],
-        "PR-AUC (Drug Cold-start)": results["S2"]["HGT"]["test"]["auprc"],
-
-        "ROC-AUC (Target Cold-start)": results["S3"]["HGT"]["test"]["auroc"],
-        "PR-AUC (Target Cold-start)": results["S3"]["HGT"]["test"]["auprc"],
+        "S1 · Warm-start AUROC": results.get("S1", {}).get("HGT", {}).get("test", {}).get("auroc"),
+        "S1 · Warm-start AUPRC": results.get("S1", {}).get("HGT", {}).get("test", {}).get("auprc"),
+        "S2 · Drug cold-start AUROC": results.get("S2", {}).get("HGT", {}).get("test", {}).get("auroc"),
+        "S2 · Drug cold-start AUPRC": results.get("S2", {}).get("HGT", {}).get("test", {}).get("auprc"),
+        "S3 · Target cold-start AUROC": results.get("S3", {}).get("HGT", {}).get("test", {}).get("auroc"),
+        "S3 · Target cold-start AUPRC": results.get("S3", {}).get("HGT", {}).get("test", {}).get("auprc"),
     }
 
 
 MODEL_METRICS = load_model_metrics()
-
-# ============================================================
-# 2. THEME & STYLE
-# ============================================================
-
 CUSTOM_CSS = """
 .gradio-container { font-family: 'Inter', 'Segoe UI', sans-serif !important; }
-.metric-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
-.metric-card {
-    background: #F8F9FA; border-radius: 12px; padding: 14px; text-align: center;
-    border: 1px solid #E9ECEF;
-}
-.metric-value { font-size: 22px; font-weight: 700; color: #6C5CE7; }
-.metric-label { font-size: 12px; color: #636E72; margin-top: 4px; }
-.result-card { padding: 16px; border-radius: 12px; color: white; }
-.result-existing { background: linear-gradient(135deg, #00B894 0%, #00CEC9 100%); }
-.result-new { background: linear-gradient(135deg, #6C5CE7 0%, #A29BFE 100%); }
-.result-error { background: #FFEAA7; color: #2D3436; }
+.metric-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.metric-card { background:#F8F9FA; border-radius:12px; padding:14px; text-align:center; border:1px solid #E9ECEF; }
+.metric-value { font-size:22px; font-weight:700; color:#6C5CE7; }
+.metric-label { font-size:12px; color:#636E72; margin-top:4px; }
+.result-card { padding:16px; border-radius:12px; color:white; background:linear-gradient(135deg,#6C5CE7,#A29BFE); }
+.result-error { background:#FFEAA7; color:#2D3436; }
 """
-
-theme = gr.themes.Soft(primary_hue="violet", secondary_hue="teal", neutral_hue="gray")
 
 
 def metric_card_html() -> str:
-    cards = ""
+    cards = []
     for name, value in MODEL_METRICS.items():
-        display = f"{value:.3f}" if value is not None else "\u2014"
-        cards += (f'<div class="metric-card"><div class="metric-value">{display}</div>'
-                  f'<div class="metric-label">{name}</div></div>')
-    return f'<div class="metric-grid">{cards}</div>'
+        display = f"{value:.3f}" if isinstance(value, (float, int)) else "—"
+        cards.append(
+            f'<div class="metric-card"><div class="metric-value">{display}</div>'
+            f'<div class="metric-label">{html.escape(name)}</div></div>'
+        )
+    return '<div class="metric-grid">' + "".join(cards) + "</div>" if cards else "Metrics file unavailable."
 
 
-# ============================================================
-# 3. PREDICTION LOGIC
-# ============================================================
-
-def predict(drug_idx, protein_idx):
+def predict(drug_id, protein_id):
     try:
-        drug_idx, protein_idx = int(drug_idx), int(protein_idx)
-    except (TypeError, ValueError):
-        return "<div class='result-card result-error'>Please enter valid integer indices.</div>", None
+        drug_idx = _resolve_index(drug_id, "drug")
+        protein_idx = _resolve_index(protein_id, "protein")
+        if drug_idx >= N_DRUGS or protein_idx >= N_PROTEINS:
+            raise ValueError("The selected identifier is outside the loaded graph.")
 
-    if not (0 <= drug_idx < N_DRUGS) or not (0 <= protein_idx < N_PROTEINS):
-        msg = f"Drug index must be 0-{N_DRUGS - 1}, protein index 0-{N_PROTEINS - 1}."
-        return f"<div class='result-card result-error'>{msg}</div>", None
+        result = predict_pair(MODEL, INFERENCE_DATA, drug_idx, protein_idx)
+        edge_index = INFERENCE_DATA[DTI].edge_index
+        matches = (edge_index[0] == drug_idx) & (edge_index[1] == protein_idx)
+        if matches.any():
+            attention = DTI_ATTENTION[matches.nonzero(as_tuple=True)[0][0]].item()
+            note = "This interaction is present in the reconstructed training context."
+            figure = plot_node_subgraph_3d(INFERENCE_DATA, DTI_ATTENTION, drug_idx)
+        else:
+            attention, _ = compute_hypothetical_attention(MODEL, INFERENCE_DATA, drug_idx, protein_idx)
+            note = "Candidate edge is evaluated separately and is not added to the prediction context."
+            figure = plot_node_subgraph_3d(
+                INFERENCE_DATA, DTI_ATTENTION, drug_idx,
+                predicted_protein_idx=protein_idx, predicted_attn=attention,
+            )
+        label = "Higher model score" if result["prob"] >= 0.5 else "Lower model score"
+        body = (
+            f"<div class='result-card'><h3>{label}</h3>"
+            f"<p>Model probability: <b>{result['prob']:.4f}</b> · logit: {result['logit']:.4f}</p>"
+            f"<p>Drug ID {html.escape(_external_id('drug', drug_idx))} · "
+            f"Protein ID {html.escape(_external_id('protein', protein_idx))}</p>"
+            f"<p>Mean last-layer attention: <b>{attention:.5f}</b></p><p>{note}</p>"
+            "<small>Attention is a model-internal heuristic, not causal or biological evidence. "
+            "The probability is the checkpoint output and may require calibration.</small></div>"
+        )
+        return body, figure
+    except (TypeError, ValueError, KeyError) as error:
+        return f"<div class='result-card result-error'>{html.escape(str(error))}</div>", None
 
-    score = predict_binding_score(OUT_DICT, drug_idx, protein_idx, HIDDEN)
-    label = "Interacts" if score >= 0.5 else "Does not interact"
 
-    edge_index = DATA[DTI_EDGE].edge_index
-    exists_mask = (edge_index[0] == drug_idx) & (edge_index[1] == protein_idx)
+@lru_cache(maxsize=2)
+def _token_explainer(entity):
+    try:
+        cache = os.environ.get("DTI_ENCODER_CACHE", str(ROOT / "data/raw/hf_cache/hub"))
+        local = ROOT / "data/raw/encoders" / entity
+        name = os.environ.get(f"DTI_{entity.upper()}_ENCODER")
+        if name is None and (local / "model.safetensors").is_file():
+            name = str(local)
+        return TokenExplainer(MODEL, INFERENCE_DATA, entity, cache_dir=cache, hf_name=name)
+    except ImportError as error:
+        raise gr.Error(
+            "Encoder dependencies are missing or incompatible. Use the project's .venv "
+            "or install compatible Transformers dependencies in the app environment. "
+            f"Details: {error}"
+        ) from error
 
-    if exists_mask.any():
-        idx = exists_mask.nonzero(as_tuple=True)[0].item()
-        attn_value = DTI_ATTN[idx].item()
-        note = "This pair already exists in the graph."
-        fig = plot_node_subgraph_3d(DATA, DTI_ATTN, drug_idx)
-        css_class = "result-existing"
+
+@lru_cache(maxsize=128)
+def _source_protein_sequence(protein_id):
+    """Use the same first valid source row used to create this graph node."""
+    from rdkit import Chem
+
+    path = Path(os.environ.get("DTI_RAW_DATA_PATH", ROOT / "data/raw/dti_raw.csv"))
+    if not path.is_file():
+        raise ValueError("Enter the source protein sequence, or provide data/raw/dti_raw.csv.")
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        reader = csv.DictReader(stream)
+        for row in reader:
+            identity = str(row.get("Target_ID", "")).strip() or "NaN"
+            if identity != protein_id:
+                continue
+            sequence = "".join(str(row.get("Target", "")).split()).upper().rstrip("*")
+            if not 10 <= len(sequence) <= 1024 or not set(sequence) <= set("ACDEFGHIKLMNPQRSTVWY"):
+                continue
+            if Chem.MolFromSmiles(str(row.get("Drug", "")).strip()) is not None:
+                return sequence
+    raise ValueError("No valid source sequence was found for the selected protein. Enter its original sequence.")
+
+
+@lru_cache(maxsize=8)
+def _protein_residue_scores(drug_idx, protein_idx, sequence, n_steps):
+    return map_attention_to_protein_residues(
+        _token_explainer("protein"), drug_idx, protein_idx, sequence, n_steps
+    )
+
+
+@lru_cache(maxsize=8)
+def _protein_encoder_attention(protein_idx, sequence):
+    return _token_explainer("protein").residue_attention(sequence, protein_idx)
+
+
+def color_protein_structure(drug_id, protein_id, sequence, n_steps, state, chain, signal="ig"):
+    if not state:
+        raise gr.Error("Load the selected protein's PDB structure before computing residue scores.")
+    try:
+        drug_idx = _resolve_index(drug_id, "drug")
+        protein_idx = _resolve_index(protein_id, "protein")
+        actual_protein_id = _external_id("protein", protein_idx)
+        sequence = (sequence or "").strip() or _source_protein_sequence(actual_protein_id)
+        chain = str(chain or "").strip()
+        overlay_key = {
+            "drug": str(drug_id or "").strip(), "protein": str(protein_id or "").strip(),
+            "chain": chain, "sequence": "".join(sequence.split()).upper().rstrip("*"),
+        }
+        # Fail a wrong structural mapping before loading an encoder or running IG.
+        map_pdb_chain_to_sequence(state["structure"], sequence, chain)
+        if signal == "esm_attention":
+            result = _protein_encoder_attention(protein_idx, sequence)
+        else:
+            result = _protein_residue_scores(drug_idx, protein_idx, sequence, int(n_steps))
+        edges = INFERENCE_DATA[DTI].edge_index
+        existing = (edges[0] == drug_idx) & (edges[1] == protein_idx)
+        if existing.any():
+            pair_attention = DTI_ATTENTION[existing.nonzero(as_tuple=True)[0][0]].item()
+            attention_context = "training context"
+        else:
+            pair_attention, _ = compute_hypothetical_attention(MODEL, INFERENCE_DATA, drug_idx, protein_idx)
+            attention_context = "counterfactual edge"
+        view = render_residue_attribution_3d(
+            state["structure"], result["sequence"], result["residue_scores"], chain,
+            actual_protein_id, _external_id("drug", drug_idx), pair_attention, attention_context,
+            score_type=signal,
+        )
+        if signal == "esm_attention":
+            note = (
+                f"**ESM-2 residue attention** · Protein `{actual_protein_id}` · Chain `{chain or '(blank)'}`\n\n"
+                f"{view['mapped_count']}/{view['observed_count']} observed residues have attention weights. "
+                f"Sequence match: {view['identity']:.1%}.\n\n"
+                f"**Pair HGT attention:** {pair_attention:.6g} ({attention_context}), shared by all residues.\n\n"
+                "Hover or click the protein to see the residue name and its encoder attention. "
+                "Blue is lower; yellow is higher. ESM attention describes the protein sequence "
+                "and is independent of the selected drug. Use Integrated Gradients for pair-conditioned residue attribution."
+            )
+            note = _structure_source_note(state) + "\n\n" + note
+            return view["html"], note, view["rows"], result["sequence"], overlay_key
+        note = (
+            f"**Residue attribution (IG)** · Drug `{_external_id('drug', drug_idx)}` · "
+            f"Protein `{actual_protein_id}` · Chain `{chain or '(blank)'}`\n\n"
+            f"{view['mapped_count']}/{view['observed_count']} observed residues have scores. "
+            f"Sequence match: {view['identity']:.1%}. "
+            f"Model probability: {result['prob']:.4f}. Completeness residual: {result['delta']:.4g}.\n\n"
+            f"**Pair HGT attention:** {pair_attention:.6g} ({attention_context}). "
+            "This pair-level weight is shared by all residues; the IG score varies by residue.\n\n"
+            "Hover or click a residue to see its name, sequence position, and signed score. "
+            "Blue is negative; yellow is positive. Unmapped/truncated residues are gray. "
+            "The ligand pose is hidden in this protein-score view."
+        )
+        raw = result["raw"]
+        relative = raw["relative_delta"]
+        relative_text = f"{relative:.2%}" if relative is not None else "undefined (near-zero logit change)"
+        note += f"\n\n**Integration check:** {raw['convergence_status']}; residual {raw['delta']:.4g}; relative error {relative_text}."
+        if not raw["completeness_passed"]:
+            note += " Increase integration steps and inspect convergence before interpreting individual residue scores."
+        note = _structure_source_note(state) + "\n\n" + note
+        return view["html"], note, view["rows"], result["sequence"], overlay_key
+    except gr.Error:
+        raise
+    except (TypeError, ValueError, KeyError) as error:
+        raise gr.Error(str(error)) from error
+
+
+def color_encoder_attention(drug_id, protein_id, sequence, state, chain):
+    return color_protein_structure(drug_id, protein_id, sequence, 0, state, chain, signal="esm_attention")
+
+
+def _structure_source_note(state):
+    source = f"**Structure:** {state['source']}"
+    if "coverage" in state:
+        source += f" · **Source sequence coverage:** {state['coverage']:.1%} · **Chain:** `{state['chain'] or '(blank)'}`"
+    if state.get("predicted"):
+        source += "\n\nAlphaFold predicted structure; not an experimentally measured complex or a predicted ligand binding pose."
+    elif state.get("provider"):
+        source += "\n\nExperimental PDB coordinates. A ligand in this entry is not automatically the selected drug."
+    return source
+
+
+def _ligand_options(structure):
+    choices = [
+        (f"{ligand['resname']} · chain {ligand['chain'] or '—'} · "
+         f"residue {ligand['position']}{ligand['icode']} · {len(ligand['serials'])} heavy atoms", identity)
+        for identity, ligand in structure["ligands"].items()
+    ]
+    selected = max(structure["ligands"], key=lambda identity: len(structure["ligands"][identity]["serials"]), default=None)
+    return gr.update(choices=choices, value=selected, interactive=bool(choices))
+
+
+def _matching_structure_for_selection(protein_id, sequence, state=None):
+    index = _resolve_index(protein_id, "protein")
+    identity = _external_id("protein", index)
+    # Prefer authoritative raw metadata over a field left over from another target.
+    try:
+        source_sequence = _source_protein_sequence(identity)
+    except ValueError:
+        if not sequence:
+            raise
+        source_sequence = sequence
+    sequence = "".join(source_sequence.split()).upper().rstrip("*")
+    signature = hashlib.sha256(sequence.encode()).hexdigest()
+    if state and state.get("protein_id") == identity and state.get("sequence_sha256") == signature:
+        return state, sequence
+    result = find_protein_structure(identity, sequence, cache_dir=ROOT / "data/raw/structures")
+    result["source"] = f"{result['provider']} {result['structure_id']}"
+    return result, sequence
+
+
+def find_structure_for_selection(protein_id, sequence):
+    """Load a verified protein fold without assuming a ligand pose for the drug."""
+    try:
+        state, sequence = _matching_structure_for_selection(protein_id, sequence)
+        return (
+            state, _ligand_options(state["structure"]),
+            state["structure_id"] if not state["predicted"] else "", state["chain"],
+            render_unscored_protein_3d(state["structure"]), _structure_source_note(state), [],
+            sequence, [], False, "",
+        )
+    except (OSError, ValueError, KeyError) as error:
+        raise gr.Error(str(error)) from error
+
+
+def _show_scores_with_lookup(drug_id, protein_id, sequence, n_steps, state, chain, automatic, signal):
+    try:
+        _resolve_index(drug_id, "drug")
+        if automatic:
+            state, sequence = _matching_structure_for_selection(protein_id, sequence, state)
+            chain = state["chain"]
+        result = color_protein_structure(drug_id, protein_id, sequence, n_steps, state, chain, signal=signal)
+        pdb_id = state.get("structure_id", "") if not state.get("predicted") else ""
+        return (*result, state, chain, pdb_id if automatic else gr.skip(),
+                _ligand_options(state["structure"]), [])
+    except gr.Error:
+        raise
+    except (OSError, ValueError, KeyError) as error:
+        raise gr.Error(str(error)) from error
+
+
+def show_encoder_attention(drug_id, protein_id, sequence, state, chain, automatic):
+    return _show_scores_with_lookup(drug_id, protein_id, sequence, 0, state, chain, automatic, "esm_attention")
+
+
+def show_pair_attribution(drug_id, protein_id, sequence, n_steps, state, chain, automatic):
+    return _show_scores_with_lookup(drug_id, protein_id, sequence, n_steps, state, chain, automatic, "ig")
+
+
+def clear_residue_overlay(active, state, ligand_id, cutoff, show_labels,
+                          drug_id, protein_id, chain, sequence):
+    if not active:
+        return (gr.skip(),) * 5
+    current = {
+        "drug": str(drug_id or "").strip(), "protein": str(protein_id or "").strip(),
+        "chain": str(chain or "").strip(),
+        "sequence": "".join(str(sequence or "").split()).upper().rstrip("*"),
+    }
+    if current == active:
+        return (gr.skip(),) * 5
+    if state:
+        if ligand_id in state["structure"]["ligands"]:
+            viewer, summary, _ = show_structure_pocket(state, ligand_id, cutoff, show_labels)
+        else:
+            viewer = render_unscored_protein_3d(state["structure"])
+            summary = _structure_source_note(state)
     else:
-        attn_value, _ = compute_hypothetical_attention(MODEL, DATA, drug_idx, protein_idx)
-        note = "New pair, not yet in the graph \u2014 shown as a dashed gold edge below."
-        fig = plot_node_subgraph_3d(DATA, DTI_ATTN, drug_idx,
-                                     predicted_protein_idx=protein_idx, predicted_attn=attn_value)
-        css_class = "result-new"
-
-    result_html = f"""
-    <div class="result-card {css_class}">
-        <h3 style="margin:0 0 6px 0;">{label}</h3>
-        <p style="margin:0; font-size:14px;">Binding score (mock, untrained model): <b>{score:.3f}</b></p>
-        <p style="margin:4px 0 0 0; font-size:13px; opacity:0.9;">Attention: <b>{attn_value:.4f}</b> \u2014 {note}</p>
-    </div>
-    """
-    return result_html, fig
+        viewer, summary = "Load a structure to open the 3D viewer.", ""
+    return viewer, summary, [], "Inputs changed. Recompute residue scores for the new pair.", False
 
 
-# ============================================================
-# 4. LAYOUT
-# ============================================================
+def explain_molecule(drug_id, protein_id, smiles, n_steps):
+    """Attribute a known graph drug's prediction to its source molecule."""
+    from io import BytesIO
+    from PIL import Image
+    from rdkit.Chem.Draw import rdMolDraw2D
+
+    try:
+        drug_idx = _resolve_index(drug_id, "drug")
+        protein_idx = _resolve_index(protein_id, "protein")
+        if not isinstance(smiles, str) or not smiles.strip():
+            raise ValueError("Enter the selected drug's source SMILES.")
+        result = map_attention_to_smiles_atoms(
+            _token_explainer("drug"), drug_idx, protein_idx, smiles, int(n_steps)
+        )
+        scores = result["atom_scores"]
+        covered = result["covered_mask"]
+        scale = max((abs(float(score)) for score in scores[covered]), default=0.0) or 1.0
+        colors = {}
+        for index, (score, observed) in enumerate(zip(scores, covered)):
+            if observed:
+                value = max(-1.0, min(1.0, float(score) / scale))
+                colors[index] = (1 - 0.8 * value, 1, 1 - 0.8 * value) if value >= 0 else (1, 1 + 0.8 * value, 1 + 0.8 * value)
+        drawing = rdMolDraw2D.MolDraw2DCairo(650, 450)
+        rdMolDraw2D.PrepareAndDrawMolecule(
+            drawing, result["mol"], highlightAtoms=list(colors), highlightAtomColors=colors,
+        )
+        drawing.FinishDrawing()
+        image = Image.open(BytesIO(drawing.GetDrawingText())).copy()
+        note = (
+            f"Model score: {result['prob']:.4f} · Completeness residual: {result['delta']:.4g}\n\n"
+            f"Integration status: {result['convergence_status']}\n\n"
+            f"Canonical SMILES: `{result['canonical_smiles']}`\n\n"
+            f"Non-atom token attribution: {result['unassigned_mass']:.4g}. "
+            f"Uncovered atoms: {int((~covered).sum())}. "
+            "Green supports the interaction logit; red opposes it relative to the baseline."
+            f"\n\n{result['mapping_note']} Multi-atom tokens: {result['multi_atom_token_count']}."
+        )
+        if not result["completeness_passed"]:
+            note += "\n\nIncrease integration steps before interpreting atom scores."
+        return image, note
+    except (TypeError, ValueError, KeyError) as error:
+        raise gr.Error(str(error)) from error
+
+
+def explain_protein(drug_id, protein_id, sequence, n_steps):
+    import plotly.graph_objects as go
+
+    try:
+        drug_idx = _resolve_index(drug_id, "drug")
+        protein_idx = _resolve_index(protein_id, "protein")
+        if not isinstance(sequence, str) or not sequence.strip():
+            raise ValueError("Enter the selected target's source amino-acid sequence.")
+        result = map_attention_to_protein_residues(
+            _token_explainer("protein"), drug_idx, protein_idx, sequence, int(n_steps)
+        )
+        scores = result["residue_scores"]
+        positions = list(range(1, len(scores) + 1))
+        figure = go.Figure(go.Bar(
+            x=positions, y=scores,
+            marker_color=["#00B894" if score >= 0 else "#D63031" for score in scores],
+            text=[f"{residue}{position}" for residue, position in zip(result["residues"], positions)],
+            hovertemplate="%{text}<br>Attribution: %{y:.5f}<extra></extra>",
+        ))
+        figure.update_layout(xaxis_title="Residue position", yaxis_title="Signed logit attribution")
+        note = (f"Model score: {result['prob']:.4f} · Completeness residual: {result['delta']:.4g} · "
+                f"Integration status: {result['convergence_status']}")
+        if not result["completeness_passed"]:
+            note += "\n\nIncrease integration steps before interpreting residue scores."
+        if result["truncated_from"] is not None:
+            note += f"\n\nResidues after position {result['truncated_from']} were truncated by the encoder and have no attribution."
+        return figure, note
+    except (TypeError, ValueError, KeyError) as error:
+        raise gr.Error(str(error)) from error
+
+
+@lru_cache(maxsize=4)
+def _download_pdb(pdb_id):
+    from urllib.error import URLError
+    from urllib.request import Request, urlopen
+
+    pdb_id = str(pdb_id or "").strip().upper()
+    if not re.fullmatch(r"[A-Z0-9]{4}", pdb_id):
+        raise ValueError("Enter a four-character PDB ID, such as 1M17, or upload a PDB file.")
+    request = Request(f"https://files.rcsb.org/download/{pdb_id}.pdb", headers={"User-Agent": "DTI-Predictor/1.0"})
+    try:
+        with urlopen(request, timeout=20) as response:
+            content = response.read(10 * 1024 * 1024 + 1)
+    except (URLError, TimeoutError) as error:
+        raise ValueError(f"Could not download PDB {pdb_id}. Check the ID/network or upload the file.") from error
+    if len(content) > 10 * 1024 * 1024:
+        raise ValueError("The PDB file exceeds the 10 MB viewer limit.")
+    return content.decode("utf-8", errors="replace")
+
+
+def show_structure_pocket(state, ligand_id, cutoff, show_labels):
+    if not state:
+        raise gr.Error("Load a PDB structure first.")
+    try:
+        if not state["structure"]["ligands"]:
+            return (
+                render_unscored_protein_3d(state["structure"]),
+                "Protein-only structure loaded. Choose **Show residue attention in 3D** to color its residues; no ligand pose is required.",
+                [],
+            )
+        result = render_pdb_pocket_3d(state["structure"], ligand_id, cutoff, show_labels)
+        ligand = result["ligand"]
+        summary = (
+            f"**Structure:** {state['source']} · **Ligand:** {ligand['resname']} · "
+            f"**Chain:** {ligand['chain'] or '—'} · "
+            f"**Residue:** {ligand['position']}{ligand['icode']}\n\n"
+            f"**Pocket:** {result['residue_count']} residues within {cutoff:g} Å of this ligand instance. "
+            "The table and colors describe geometric proximity in the supplied structure."
+        )
+        return result["html"], summary, result["rows"]
+    except (TypeError, ValueError, KeyError) as error:
+        raise gr.Error(str(error)) from error
+
+
+def load_molecular_structure(pdb_id, pdb_file, cutoff, show_labels):
+    try:
+        if pdb_file:
+            path = Path(pdb_file)
+            if path.stat().st_size > 10 * 1024 * 1024:
+                raise ValueError("Upload a PDB file smaller than 10 MB.")
+            text = path.read_text(encoding="utf-8", errors="replace")
+            source = path.name.replace("`", "")
+        else:
+            text = _download_pdb(pdb_id)
+            source = str(pdb_id).strip().upper()
+        structure = prepare_pdb_structure(text, require_ligand=False)
+        choices = [
+            (f"{ligand['resname']} · chain {ligand['chain'] or '—'} · "
+             f"residue {ligand['position']}{ligand['icode']} · {len(ligand['serials'])} heavy atoms", identity)
+            for identity, ligand in structure["ligands"].items()
+        ]
+        selected = next(
+            (identity for identity, ligand in structure["ligands"].items() if ligand["resname"] == "AQ4"),
+            max(structure["ligands"], key=lambda identity: len(structure["ligands"][identity]["serials"]), default=None),
+        )
+        state = {"structure": structure, "source": source}
+        viewer, summary, rows = show_structure_pocket(state, selected, cutoff, show_labels)
+        return state, gr.update(choices=choices, value=selected, interactive=bool(choices)), viewer, summary, rows
+    except (OSError, TypeError, ValueError) as error:
+        raise gr.Error(str(error)) from error
+
+
+theme = gr.themes.Soft(primary_hue="violet", secondary_hue="teal", neutral_hue="gray")
 
 with gr.Blocks(title="DTI Predictor") as demo:
     gr.HTML("""
-    <div style="text-align:center; padding:8px 0 16px 0;">
-        <h1 style="margin-bottom:4px;">DTI Predictor</h1>
-        <p style="color:#636E72; font-size:15px;">
+    <header style="text-align:center; padding:24px 12px 32px;">
+        <h1 style="margin:0 0 8px; font-size:32px; font-weight:700;">DTI Predictor</h1>
+        <p style="margin:0; color:#636E72; font-size:16px; line-height:1.5;">
             Drug-Target Interaction &middot; Heterogeneous Graph Transformer &middot; Explainable AI
         </p>
-    </div>
+    </header>
     """)
-
     with gr.Tabs():
-        with gr.Tab("Overview"):
-            gr.Markdown("### Model evaluation metrics")
-            gr.Markdown(
-                "*Placeholder \u2014 wired up to real numbers once Member C's "
-                "evaluation results are ready (Week 44-45+).*"
-            )
+        with gr.Tab("Evaluation"):
+            gr.Markdown("### HGT test metrics")
             gr.HTML(metric_card_html())
-
-            gr.Markdown("### Graph overview (sample)")
-            gr.Plot(plot_graph_overview_3d(DATA, DTI_ATTN, max_drugs=15))
-
-        with gr.Tab("Prediction"):
+            gr.Markdown("### Training-context interaction overview")
+            gr.Plot(plot_graph_overview_3d(INFERENCE_DATA, DTI_ATTENTION, max_drugs=15))
+        with gr.Tab("Predict and explain"):
             gr.Markdown(
-                "*Index-based selection for now: `dummy_hetero_data.pt` has no "
-                "linked SMILES/FASTA identity yet, so free-text drug/protein "
-                "input can't be connected to the graph. Switch to text input "
-                "once Member A's ChemBERTa/ESM-2 pipeline is wired in.*"
+                "The prediction uses the checkpoint's reconstructed training graph. "
+                "A candidate pair is not added to that graph when its score is computed."
             )
+            structure_state = gr.State()
+            residue_overlay_active = gr.State(False)
             with gr.Row():
                 with gr.Column(scale=1):
-                    drug_input = gr.Number(label=f"Drug index (0-{N_DRUGS - 1})", value=0, precision=0)
-                    protein_input = gr.Number(label=f"Protein index (0-{N_PROTEINS - 1})", value=1, precision=0)
-                    predict_btn = gr.Button("Predict interaction", variant="primary")
+                    drug_input = gr.Textbox(label="Drug identifier (PubChem CID)", placeholder="e.g. 444607")
+                    protein_input = gr.Textbox(label="Target identifier (UniProt)", placeholder="e.g. P00918")
+                    predict_button = gr.Button("Predict interaction", variant="primary")
                     result_output = gr.HTML()
+                    gr.Markdown("### 3D structure")
+                    automatic_structure = gr.Checkbox(value=True, label="Find a matching structure automatically")
+                    auto_structure_button = gr.Button("Find matching 3D structure", variant="primary")
+                    gr.Markdown("Uses the selected UniProt ID: PDB first, then AlphaFold. Source and sequence coverage are shown beside the viewer.")
+                    pdb_id_input = gr.Textbox(label="Manual PDB ID", value="", placeholder="e.g. 1CA2", max_lines=1)
+                    with gr.Accordion("Upload and pocket settings", open=False):
+                        pdb_file_input = gr.File(
+                            label="Or upload a protein structure / complex (.pdb)",
+                            file_types=[".pdb"], type="filepath",
+                        )
+                        gr.Markdown("An uploaded file takes priority over the PDB ID.")
+                        pocket_radius = gr.Slider(2, 8, value=4.5, step=0.5, label="Pocket radius (Å)")
+                        residue_labels = gr.Checkbox(value=True, label="Show residue labels")
+                        protein_chain_input = gr.Textbox(label="Protein chain for residue scores", value="A", max_lines=1)
+                    load_structure_button = gr.Button("Load manual structure")
+                    ligand_input = gr.Dropdown(label="Ligand instance", choices=[], interactive=True)
+                    update_pocket_button = gr.Button("Update pocket view")
+                    color_attention_button = gr.Button("Show residue attention in 3D", variant="primary")
+                    color_residues_button = gr.Button("Explain pair with Integrated Gradients")
+                    attribution_notice = gr.Markdown()
                 with gr.Column(scale=2):
-                    node_plot = gr.Plot(label="Attention subgraph")
+                    with gr.Tabs():
+                        with gr.Tab("Molecular 3D"):
+                            gr.Markdown(
+                                "With automatic lookup enabled, choose **Show residue attention in 3D** "
+                                "to color the protein cartoon and inspect each residue's name and attention on hover. "
+                                "The matching structure and chain are selected for your protein automatically. "
+                                "Automatic lookup uses the selected protein's source sequence from local raw data when available. "
+                                "Encoder attention describes the protein; Integrated Gradients explains the selected pair."
+                            )
+                            molecular_viewer = gr.HTML(
+                                '<div style="min-height:540px;display:flex;align-items:center;'
+                                'justify-content:center;border:1px dashed #cbd5e1;border-radius:12px;'
+                                'color:#64748b;text-align:center;padding:24px;">'
+                                'Enter a protein ID, then click Find matching 3D structure or Show residue attention in 3D.</div>'
+                            )
+                            structure_summary = gr.Markdown()
+                            with gr.Accordion("Pocket residues", open=False):
+                                pocket_table = gr.Dataframe(
+                                    headers=["Chain", "Residue", "Position", "Minimum distance (Å)"],
+                                    datatype=["str", "str", "str", "number"], interactive=False,
+                                    label="Pocket residues",
+                                )
+                            with gr.Accordion("Residue attention / attribution values", open=False):
+                                residue_attribution_table = gr.Dataframe(
+                                    headers=["Chain", "Residue", "PDB position", "Sequence position", "Residue score"],
+                                    datatype=["str", "str", "str", "number", "number"],
+                                    interactive=False, label="Mapped residue scores",
+                                )
+                        with gr.Tab("HGT attention"):
+                            graph_output = gr.Plot(label="HGT attention neighborhood")
+            predict_button.click(predict, [drug_input, protein_input], [result_output, graph_output])
+            load_structure_event = load_structure_button.click(
+                load_molecular_structure,
+                [pdb_id_input, pdb_file_input, pocket_radius, residue_labels],
+                [structure_state, ligand_input, molecular_viewer, structure_summary, pocket_table],
+            )
+            update_pocket_event = update_pocket_button.click(
+                show_structure_pocket,
+                [structure_state, ligand_input, pocket_radius, residue_labels],
+                [molecular_viewer, structure_summary, pocket_table],
+            )
+            with gr.Accordion("Atom and residue attribution", open=False):
+                gr.Markdown(
+                    "Use the same drug and target identifiers selected above, then supply the "
+                    "drug's SMILES or the target's source sequence. Integrated Gradients explains "
+                    "the pair's interaction logit through ChemBERTa or ESM-2. "
+                    "Source features must match the stored graph node. The first request loads "
+                    "the encoder weights; attribution can take several minutes."
+                )
+                steps = gr.Slider(8, 512, value=128, step=8, label="Integration steps")
+                with gr.Tab("Drug atoms"):
+                    smiles_input = gr.Textbox(label="Drug SMILES", lines=2)
+                    atom_button = gr.Button("Explain drug atoms")
+                    atom_image = gr.Image(label="Signed atom attribution", type="pil")
+                    atom_note = gr.Markdown()
+                with gr.Tab("Protein residues"):
+                    sequence_input = gr.Textbox(
+                        label="Target amino-acid sequence", lines=4,
+                        placeholder="Optional for 3D scoring: read from data/raw/dti_raw.csv when empty.",
+                    )
+                    residue_button = gr.Button("Explain protein residues")
+                    residue_plot = gr.Plot(label="Signed residue attribution")
+                    residue_note = gr.Markdown()
+                atom_button.click(
+                    explain_molecule, [drug_input, protein_input, smiles_input, steps],
+                    [atom_image, atom_note],
+                )
+                residue_button.click(
+                    explain_protein, [drug_input, protein_input, sequence_input, steps],
+                    [residue_plot, residue_note],
+                )
+            color_residues_event = color_residues_button.click(
+                show_pair_attribution,
+                [drug_input, protein_input, sequence_input, steps, structure_state, protein_chain_input, automatic_structure],
+                [molecular_viewer, structure_summary, residue_attribution_table, sequence_input, residue_overlay_active,
+                 structure_state, protein_chain_input, pdb_id_input, ligand_input, pocket_table],
+            )
+            color_residues_event.success(lambda: "", outputs=attribution_notice)
+            color_attention_event = color_attention_button.click(
+                show_encoder_attention,
+                [drug_input, protein_input, sequence_input, structure_state, protein_chain_input, automatic_structure],
+                [molecular_viewer, structure_summary, residue_attribution_table, sequence_input, residue_overlay_active,
+                 structure_state, protein_chain_input, pdb_id_input, ligand_input, pocket_table],
+            )
+            color_attention_event.success(lambda: "", outputs=attribution_notice)
+            auto_structure_event = auto_structure_button.click(
+                find_structure_for_selection, [protein_input, sequence_input],
+                [structure_state, ligand_input, pdb_id_input, protein_chain_input, molecular_viewer,
+                 structure_summary, pocket_table, sequence_input, residue_attribution_table, residue_overlay_active, attribution_notice],
+            )
+            auto_structure_event.success(lambda: True, outputs=automatic_structure)
+            load_structure_event.success(lambda: False, outputs=automatic_structure)
+            color_attention_button.click(fn=None, cancels=[color_residues_event])
+            color_residues_button.click(fn=None, cancels=[color_attention_event])
+            for reset_event in (load_structure_event, update_pocket_event):
+                reset_event.success(
+                    lambda: ([], "", False),
+                    outputs=[residue_attribution_table, attribution_notice, residue_overlay_active],
+                )
+            for editable in (drug_input, protein_input, protein_chain_input, sequence_input):
+                # Backend updates to the chain/sequence must not invalidate their own overlay.
+                on_edit = editable.change if editable in (drug_input, protein_input) else editable.blur
+                on_edit(
+                    clear_residue_overlay,
+                    [residue_overlay_active, structure_state, ligand_input, pocket_radius, residue_labels,
+                     drug_input, protein_input, protein_chain_input, sequence_input],
+                    [molecular_viewer, structure_summary, residue_attribution_table, attribution_notice, residue_overlay_active],
+                    cancels=[color_residues_event, color_attention_event],
+                )
+            for source_button in (load_structure_button, update_pocket_button, auto_structure_button):
+                source_button.click(fn=None, cancels=[color_residues_event, color_attention_event])
 
-            predict_btn.click(fn=predict, inputs=[drug_input, protein_input],
-                               outputs=[result_output, node_plot])
 
 if __name__ == "__main__":
-    demo.launch(theme=theme, css=CUSTOM_CSS, share = True)
+    demo.launch(theme=theme, css=CUSTOM_CSS, share=True)

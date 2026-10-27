@@ -391,7 +391,7 @@ The baselines can be evaluated using the same datasets, features, splits, and me
 
 The project includes an XAI component for analyzing model predictions and attention patterns.
 
-The objective is to investigate whether the learned representations and attention mechanisms provide meaningful biological signals for predicted drug-target interactions.
+The objective is to inspect model behavior for predicted drug-target interactions. Attention and Integrated Gradients are model diagnostics; they do not establish causality or a validated binding site. The XAI notebook records checkpoint, graph, mapping, and source hashes and supports a reproducible held-out case study.
 
 Potential analyses include:
 
@@ -400,6 +400,8 @@ Potential analyses include:
 * Relation-specific contributions.
 * Molecular feature importance.
 * Protein representation analysis.
+
+SMILES token scores are projected onto atoms by character overlap, so an atom score is an approximate visualization of token attribution rather than an independently computed atom attribution. Attribution stability and completeness must be reviewed for each case.
 
 The XAI utilities are located at:
 
@@ -418,6 +420,18 @@ Run:
 ```bash
 python app/app.py
 ```
+
+To serve the masked-edge S2 HGT checkpoint and display metrics tied to that exact checkpoint (PowerShell):
+
+```powershell
+$env:DTI_CHECKPOINT_PATH = "experiments/baselines/checkpoints_masked_s1s2_3seeds/seed42/S2_hgt.pt"
+$env:DTI_GRAPH_VERSION = "v2"
+$env:DTI_METRICS_PATH = "experiments/baselines/metrics_masked_s1s2_3seeds.json"
+$env:DTI_DECODER = "concat_mlp"
+python app/app.py
+```
+
+The app reads architecture settings and the validation-selected decision threshold from the checkpoint when present; use `DTI_DECISION_THRESHOLD` only to override it.
 
 The demo is designed to provide:
 
@@ -492,13 +506,13 @@ Experiment
 
 # 📚 Datasets
 
-The repository is designed to support commonly used biomedical interaction datasets, including:
+The current workspace includes the phase-1 raw inputs and a prebuilt graph. The source archives contain:
 
-* **BioSNAP**
-* **BindingDB**
-* **DrugBank**
+* `data/raw/dti_raw.csv`, `ddi_raw.csv`, `gda_raw.csv`, and `ppi_raw.csv`.
+* `data/raw/bindingdb_kd.tab`.
+* `data/processed/real_hetero_data.pt`, with its source copy, entity mappings, summary, plots, and data report under `data/processed/data_v3/`.
 
-Due to licensing and redistribution restrictions, the original datasets may need to be downloaded separately from their respective official sources.
+The supplied graph contains 9,932 drugs, 946 proteins, and 1,707 diseases, with 36,642 labeled DTI pairs. Raw and processed datasets are excluded from Git by `.gitignore`; use the supplied archives to restore them in another checkout. Confirm each source dataset's license before redistribution.
 
 After downloading and preprocessing, place the data under:
 
@@ -536,7 +550,9 @@ This project is developed by students from the **Talent Program - Computer Scien
 * [ ] Drug cold-start evaluation
 * [ ] Target cold-start evaluation
 * [ ] Ablation studies
-* [ ] XAI analysis
+* [x] Leakage-safe baseline/ablation protocol and validation-selected threshold implementation
+* [ ] Run protocol-v3 experiments and publish multi-seed results
+* [ ] Expand XAI case study and review IG convergence
 * [ ] Web demo refinement
 * [ ] Final technical report
 

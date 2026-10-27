@@ -15,6 +15,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import gradio as gr
+import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -43,15 +44,12 @@ from utils.graph_viz import plot_graph_overview_3d, plot_node_subgraph_3d  # noq
 
 DATA_PATH = Path(os.environ.get("DTI_DATA_PATH", ROOT / "data/processed/real_hetero_data.pt"))
 MAPPINGS_PATH = Path(os.environ.get("DTI_ENTITY_MAPPINGS", ROOT / "data/processed/entity_mappings.json"))
-CHECKPOINT_PATH = ROOT / "checkpoints/best_hgt_cold_drug_bilinear.pt"
+CHECKPOINT_PATH = Path(os.environ.get(
+    "DTI_CHECKPOINT_PATH", ROOT / "checkpoints/best_hgt_cold_drug_bilinear.pt"
+))
 SPLIT_MODE = "cold_drug"
 GRAPH_VERSION = os.environ.get("DTI_GRAPH_VERSION", "v1")
 SEED = int(os.environ.get("DTI_SEED", "42"))
-HIDDEN_CHANNELS = int(os.environ.get("DTI_HIDDEN_CHANNELS", "96"))
-NUM_HEADS = int(os.environ.get("DTI_NUM_HEADS", "4"))
-NUM_LAYERS = int(os.environ.get("DTI_NUM_LAYERS", "2"))
-DROPOUT = float(os.environ.get("DTI_DROPOUT", "0.4"))
-DECODER_TYPE = os.environ.get("DTI_DECODER", "bilinear")
 
 
 def _require_file(path: Path, description: str) -> None:
@@ -64,6 +62,26 @@ def _require_file(path: Path, description: str) -> None:
 _require_file(DATA_PATH, "Heterogeneous graph")
 _require_file(MAPPINGS_PATH, "Entity mapping")
 _require_file(CHECKPOINT_PATH, "Trained HGT checkpoint")
+
+CHECKPOINT_PACKAGE = torch.load(CHECKPOINT_PATH, map_location="cpu", weights_only=True)
+CHECKPOINT_SPEC = CHECKPOINT_PACKAGE.get("spec", {}) if isinstance(CHECKPOINT_PACKAGE, dict) else {}
+CHECKPOINT_DEFAULTS = CHECKPOINT_PACKAGE.get("model_defaults", {}) if isinstance(CHECKPOINT_PACKAGE, dict) else {}
+HIDDEN_CHANNELS = int(os.environ.get(
+    "DTI_HIDDEN_CHANNELS", str(CHECKPOINT_SPEC.get("hidden_channels", CHECKPOINT_DEFAULTS.get("hidden_channels", 96)))
+))
+NUM_HEADS = int(os.environ.get("DTI_NUM_HEADS", str(CHECKPOINT_SPEC.get("num_heads", 4))))
+NUM_LAYERS = int(os.environ.get("DTI_NUM_LAYERS", str(CHECKPOINT_SPEC.get("num_layers", 2))))
+DROPOUT = float(os.environ.get(
+    "DTI_DROPOUT",
+    str(CHECKPOINT_SPEC.get("dropout", CHECKPOINT_DEFAULTS.get("dropout", 0.4))),
+))
+DECODER_TYPE = os.environ.get(
+    "DTI_DECODER", CHECKPOINT_SPEC.get("decoder_type", CHECKPOINT_DEFAULTS.get("decoder_type", "bilinear"))
+)
+DECISION_THRESHOLD = float(os.environ.get(
+    "DTI_DECISION_THRESHOLD", str(CHECKPOINT_PACKAGE.get("threshold", 0.5)
+                                    if isinstance(CHECKPOINT_PACKAGE, dict) else 0.5)
+))
 
 RAW_DATA = load_hetero_data(DATA_PATH)
 INFERENCE_DATA = build_inference_context(
@@ -129,22 +147,33 @@ N_PROTEINS = INFERENCE_DATA["protein"].num_nodes
 
 
 def load_model_metrics():
-    path = ROOT / "experiments/baselines/metrics_v2_96_4models.json"
+    """Show test metrics only when their report records this exact checkpoint."""
+    path = Path(os.environ.get(
+        "DTI_METRICS_PATH", ROOT / "experiments/baselines/metrics_protocol_v3.json"
+    ))
     if not path.is_file():
-        return {}
+        return {}, "No protocol-v3 evaluation report is available."
+    checkpoint_hash = hashlib.sha256(CHECKPOINT_PATH.read_bytes()).hexdigest()
     with path.open(encoding="utf-8") as stream:
-        results = json.load(stream)
+        report = json.load(stream)
+    matching = []
+    for seed, result in report.get("runs", {}).get("S2", {}).get("HGT", {}).items():
+        if result.get("meta", {}).get("checkpoint_sha256") == checkpoint_hash:
+            matching.append((seed, result.get("test", {})))
+    if not matching:
+        return {}, (
+            "Metrics hidden: this checkpoint has no matching hash in the "
+            "protocol-v3 report."
+        )
+    seed, metrics = matching[0]
     return {
-        "S1 · Warm-start AUROC": results.get("S1", {}).get("HGT", {}).get("test", {}).get("auroc"),
-        "S1 · Warm-start AUPRC": results.get("S1", {}).get("HGT", {}).get("test", {}).get("auprc"),
-        "S2 · Drug cold-start AUROC": results.get("S2", {}).get("HGT", {}).get("test", {}).get("auroc"),
-        "S2 · Drug cold-start AUPRC": results.get("S2", {}).get("HGT", {}).get("test", {}).get("auprc"),
-        "S3 · Target cold-start AUROC": results.get("S3", {}).get("HGT", {}).get("test", {}).get("auroc"),
-        "S3 · Target cold-start AUPRC": results.get("S3", {}).get("HGT", {}).get("test", {}).get("auprc"),
-    }
+        "S2 · AUROC": metrics.get("auroc"),
+        "S2 · AUPRC": metrics.get("auprc"),
+        "S2 · F1 (validation threshold)": metrics.get("f1_at_val_thr"),
+    }, f"Drug cold-start test · seed {seed} · exact checkpoint match · {path.name}"
 
 
-MODEL_METRICS = load_model_metrics()
+MODEL_METRICS, MODEL_METRICS_SOURCE = load_model_metrics()
 CUSTOM_CSS = """
 .gradio-container { font-family: 'Inter', 'Segoe UI', sans-serif !important; }
 .metric-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
@@ -164,7 +193,12 @@ def metric_card_html() -> str:
             f'<div class="metric-card"><div class="metric-value">{display}</div>'
             f'<div class="metric-label">{html.escape(name)}</div></div>'
         )
-    return '<div class="metric-grid">' + "".join(cards) + "</div>" if cards else "Metrics file unavailable."
+    if not cards:
+        return f"<p>{html.escape(MODEL_METRICS_SOURCE)}</p>"
+    return (
+        '<div class="metric-grid">' + "".join(cards) + "</div>"
+        f"<p><small>{html.escape(MODEL_METRICS_SOURCE)}</small></p>"
+    )
 
 
 def predict(drug_id, protein_id):
@@ -188,10 +222,10 @@ def predict(drug_id, protein_id):
                 INFERENCE_DATA, DTI_ATTENTION, drug_idx,
                 predicted_protein_idx=protein_idx, predicted_attn=attention,
             )
-        label = "Higher model score" if result["prob"] >= 0.5 else "Lower model score"
+        label = "Above checkpoint threshold" if result["prob"] >= DECISION_THRESHOLD else "Below checkpoint threshold"
         body = (
             f"<div class='result-card'><h3>{label}</h3>"
-            f"<p>Model probability: <b>{result['prob']:.4f}</b> · logit: {result['logit']:.4f}</p>"
+            f"<p>Model probability: <b>{result['prob']:.4f}</b> · decision threshold: {DECISION_THRESHOLD:.3f} · logit: {result['logit']:.4f}</p>"
             f"<p>Drug ID {html.escape(_external_id('drug', drug_idx))} · "
             f"Protein ID {html.escape(_external_id('protein', protein_idx))}</p>"
             f"<p>Mean last-layer attention: <b>{attention:.5f}</b></p><p>{note}</p>"

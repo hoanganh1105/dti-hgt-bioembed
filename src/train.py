@@ -10,7 +10,7 @@ import torch.nn as nn
 from sklearn.metrics import average_precision_score, roc_auc_score
 from torch_geometric.data import HeteroData
 
-from graph_builder import EdgeType, build_message_passing_graph
+from graph_builder import EdgeType, build_message_passing_graph, mask_supervised_dti_edges
 from models import (
     HeteroGraphTransformer,
     PairMLPBaseline,
@@ -276,6 +276,27 @@ def make_supervised_edges(
     return edge_label_index, edge_label
 
 
+def sample_train_supervision(
+    train_pos: torch.Tensor,
+    train_neg: torch.Tensor,
+    sup_ratio: float,
+    seed: int,
+    epoch: int,
+) -> Tuple[torch.Tensor, torch.Tensor]:
+    """Sample a reproducible fraction of labels to supervise this epoch."""
+    if not 0 < sup_ratio <= 1:
+        raise ValueError("sup_ratio must be in (0, 1].")
+    if train_pos.size(1) == 0 or train_neg.size(1) == 0:
+        raise ValueError("Training requires positive and negative labeled pairs.")
+    generator = torch.Generator(device=train_pos.device)
+    generator.manual_seed(seed + epoch)
+    n_pos = max(1, int(train_pos.size(1) * sup_ratio))
+    n_neg = max(1, int(train_neg.size(1) * sup_ratio))
+    pos_order = torch.randperm(train_pos.size(1), generator=generator, device=train_pos.device)
+    neg_order = torch.randperm(train_neg.size(1), generator=generator, device=train_neg.device)
+    return train_pos[:, pos_order[:n_pos]], train_neg[:, neg_order[:n_neg]]
+
+
 # -----------------------------
 # Evaluation / training
 # -----------------------------
@@ -512,11 +533,6 @@ def train_one(
     else:
         raise ValueError(f"Unknown model_kind={model_kind}")
 
-    train_edges, train_labels = make_supervised_edges(
-        train_pos,
-        train_neg,
-    )
-
     n_pos = train_pos.size(1)
     n_neg = train_neg.size(1)
 
@@ -559,10 +575,21 @@ def train_one(
         model.train()
         optimizer.zero_grad(set_to_none=True)
 
+        epoch_pos, epoch_neg = sample_train_supervision(
+            train_pos, train_neg, sup_ratio, seed, epoch,
+        )
+        train_edges, train_labels = make_supervised_edges(epoch_pos, epoch_neg)
+        epoch_mp = (
+            mask_supervised_dti_edges(
+                mp_edge_index_dict, epoch_pos, data["protein"].num_nodes,
+            )
+            if mp_edge_index_dict is not None else None
+        )
+
         if model_kind in {"hgt", "relational_mlp"}:
             logits = model(
                 x_dict,
-                mp_edge_index_dict,
+                epoch_mp,
                 train_edges,
             )
         elif model_kind == "mlp":
@@ -596,9 +623,9 @@ def train_one(
                 model,
                 model_kind,
                 x_dict,
-                log_mp,
-                log_pos,
-                train_neg,
+                epoch_mp,
+                epoch_pos,
+                epoch_neg,
             )
 
             print(

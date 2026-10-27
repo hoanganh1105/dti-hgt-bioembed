@@ -1,47 +1,82 @@
-# Config for baseline link-prediction experiments.
+# Config for link-prediction experiments (baselines + ablations) -- protocol v4.
+#
+# Protocol (identical to src/train.py, so numbers are comparable):
+#   * split          : src.train.build_split  (dedup + stratified random / cold-node
+#                      70/15/15, exact-pair leakage check across splits)
+#   * message passing: src.graph_builder.build_message_passing_graph
+#                      -> only train-positive DTI edges (+ aux relations for v2);
+#                      val/test DTI edges and observed negatives are never exposed.
+#   * train labels   : sampled per epoch; supervised positives are masked from
+#                      message passing in both directions for that train step.
+#   * loss           : BCEWithLogits, pos_weight = n_neg / n_pos (train)
+#   * model select   : best val AUPRC (tie-break val AUROC), early stopping
+#   * threshold      : chosen on VALIDATION (max F1), applied unchanged to test
+#   * repeats        : every (scenario, model) is repeated over `seeds`;
+#                      report mean +- std (sample std, ddof=1)
 
 data:
-  path: data/processed/real_hetero_data.pt
-  edge_type: [drug, binds, protein]
-  val_ratio: 0.1
-  test_ratio: 0.1
-  cold_ratio: 0.2
-  scenarios: [S1, S2, S3]
+  path: data/processed/real_hetero_data.pt   # fallback: data/processed/<graph>/real_hetero_data.pt
+  train_ratio: 0.70
+  val_ratio: 0.15
+  scenarios: [S1, S2, S3]      # S1=random, S2=cold_drug, S3=cold_protein
+
+graph:
+  version: v2                  # v1 = train DTI only | v2 = + DDI/PPI/GDA
+
+# Shared defaults, same values as TRAIN_CONFIG in src/train.py
+model_defaults:
+  hidden_channels: 96
+  dropout: 0.40
+  decoder_type: concat_mlp
 
 models:
   MLP:
-    hidden: 128
-    dropout: 0.3
+    type: mlp                  # feature-only (no message passing)
   RGCN:
-    hidden: 128
+    type: rgcn
     num_layers: 2
-    dropout: 0.3
   HAN:
-    hidden: 128
-    heads: 4
-    num_layers: 2
-    dropout: 0.3
-  HGT:
-    hidden_channels: 128
+    type: han
     num_heads: 4
     num_layers: 2
-    dropout: 0.3
-    decoder_type: concat_mlp
+  HGT:
+    type: hgt
+    num_heads: 4
+    num_layers: 2
+    input_dropout: 0.0       # feature-only baseline has no input dropout
+    graph_gate_init: 0.2     # validation candidate: favor pretrained features
+  # ---- Ablations (compared against HGT, paired by seed) ----
+  HGT-noESM2:                  # A1: remove ESM-2 protein features (zeroed)
+    type: hgt
+    num_heads: 4
+    num_layers: 2
+    input_dropout: 0.0
+    graph_gate_init: 0.2
+    drop_features: [protein]
+  GCN:                         # A2: replace HGT by type-agnostic GCN
+    type: gcn
+    num_layers: 2
+
+ablations:
+  reference: HGT
+  variants: [HGT-noESM2, GCN]
 
 training:
   epochs: 100
-  lr: 0.001
-  weight_decay: 0.0001
+  patience: 15
+  lr: 0.0005
+  weight_decay: 0.001
   grad_clip: 5.0
-  log_every: 20
-  seed: 42
+  log_every: 10
+  sup_ratio: 0.30              # labels sampled per epoch; selected positives are masked from message passing
+  seeds: [42, 43, 44, 45, 46]  # seed controls split AND initialisation
   device: auto
 
 evaluation:
   n_bootstrap: 200
+  main_metrics: [auroc, auprc, f1_at_val_thr, mrr, hits@10]
 
 output:
-  metrics_json: metrics.json
-  metrics_md: metrics.md
-  figures_dir: figures
-  checkpoints_dir: checkpoints
+  tag: protocol_v4
+  figures_dir: figures_protocol_v4
+  checkpoints_dir: checkpoints_protocol_v4

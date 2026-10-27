@@ -1,6 +1,6 @@
 """
-Baseline models for DTI link prediction: MLP, RGCN, HAN.
-Used to establish reference numbers before HGT is available.
+Baseline models for DTI link prediction: Pair MLP and Relational MLP.
+RGCN / HAN / GCN live in gnn_baselines.py.
 """
 from __future__ import annotations
 
@@ -15,7 +15,10 @@ from .decoder import PairwiseDecoder
 
 
 class PairMLPBaseline(nn.Module):
-    """Feature-only baseline: chỉ dùng ChemBERTa + ESM-2."""
+    """Feature-only baseline: chi dung ChemBERTa + ESM-2 (khong message passing).
+
+    forward(x_dict, edge_label_index) -> logits  (khong nhan edge_index_dict).
+    """
 
     def __init__(
         self,
@@ -38,12 +41,11 @@ class PairMLPBaseline(nn.Module):
             nn.LayerNorm(hidden_channels),
         )
 
-    def encode(self, x_dict, edge_index_dict):
-        h = {nt: F.relu(self.lin_dict[nt](x_dict[nt])) for nt in self.node_types}
-        for conv in self.convs:
-            h_new = conv(h, edge_index_dict)
-            h = {nt: F.dropout(h_new[nt], self.dropout, self.training) for nt in h}
-        return h
+        self.predictor = PairwiseDecoder(
+            hidden_channels=hidden_channels,
+            decoder_type=decoder_type,
+            dropout=dropout,
+        )
 
     def forward(
         self,

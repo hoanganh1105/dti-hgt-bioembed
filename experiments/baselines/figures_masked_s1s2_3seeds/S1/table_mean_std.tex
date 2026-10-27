@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\caption{Test results S1, mean $\pm$ std over 3 seeds.}
+\label{tab:masked_s1s2_3seeds-s1}
+\begin{tabular}{lccccc}
+\toprule
+Model & AUROC & AUPRC & F1\_AT\_VAL\_THR & MRR & HITS@10 \\
+\midrule
+MLP & 0.859 $\pm$ 0.012 & 0.537 $\pm$ 0.012 & 0.524 $\pm$ 0.007 & 0.954 $\pm$ 0.001 & 0.989 $\pm$ 0.003 \\
+RGCN & 0.857 $\pm$ 0.003 & 0.534 $\pm$ 0.024 & 0.529 $\pm$ 0.019 & 0.957 $\pm$ 0.004 & 0.988 $\pm$ 0.005 \\
+HAN & 0.850 $\pm$ 0.001 & 0.506 $\pm$ 0.014 & 0.518 $\pm$ 0.012 & 0.952 $\pm$ 0.003 & 0.988 $\pm$ 0.002 \\
+HGT & 0.812 $\pm$ 0.048 & 0.443 $\pm$ 0.107 & 0.479 $\pm$ 0.045 & 0.947 $\pm$ 0.011 & 0.980 $\pm$ 0.008 \\
+HGT-noESM2 & 0.707 $\pm$ 0.012 & 0.248 $\pm$ 0.015 & 0.328 $\pm$ 0.011 & 0.935 $\pm$ 0.001 & 0.967 $\pm$ 0.007 \\
+GCN & 0.828 $\pm$ 0.008 & 0.438 $\pm$ 0.027 & 0.473 $\pm$ 0.007 & 0.958 $\pm$ 0.003 & 0.989 $\pm$ 0.004 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -50,3 +50,31 @@ def build_message_passing_graph(
                 mp_graph[rel] = data[rel].edge_index
 
     return mp_graph
+
+
+def mask_supervised_dti_edges(
+    mp_graph: Dict[EdgeType, torch.Tensor],
+    supervised_pos_dti: torch.Tensor,
+    num_proteins: int,
+) -> Dict[EdgeType, torch.Tensor]:
+    """Hide positive label pairs and their reverse edges for one train step."""
+    forward = ("drug", "binds", "protein")
+    reverse = ("protein", "rev_binds", "drug")
+    if supervised_pos_dti.dim() != 2 or supervised_pos_dti.size(0) != 2:
+        raise ValueError("supervised_pos_dti must have shape [2, num_edges].")
+    if num_proteins <= 0:
+        raise ValueError("num_proteins must be positive.")
+
+    masked = dict(mp_graph)
+    for edge_type, reverse_direction in ((forward, False), (reverse, True)):
+        edge_index = mp_graph.get(edge_type)
+        if edge_index is None or edge_index.numel() == 0:
+            continue
+        drug_idx, protein_idx = (edge_index[1], edge_index[0]) if reverse_direction else edge_index
+        edge_keys = drug_idx.long() * num_proteins + protein_idx.long()
+        target_keys = (
+            supervised_pos_dti[0].long() * num_proteins
+            + supervised_pos_dti[1].long()
+        ).to(edge_keys.device)
+        masked[edge_type] = edge_index[:, ~torch.isin(edge_keys, target_keys)]
+    return masked

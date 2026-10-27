@@ -248,15 +248,16 @@ def plot_metric_comparison(
             color=_color(i), edgecolor="black", linewidth=0.6,
             label=n, error_kw={"elinewidth": 0.9, "ecolor": "0.2"},
         )
-        # Value labels: above bar + error bar
+        # Put numeric values inside narrow bars so six-model comparisons remain readable.
         for b, v, e in zip(bars, data[n], errs[n]):
             if not np.isnan(v):
                 ax.text(
                     b.get_x() + b.get_width() / 2,
-                    v + e + ylim_top * 0.02,
+                    v * 0.55,
                     f"{v:.3f}",
-                    ha="center", va="bottom",
-                    fontsize=9, fontweight="bold",
+                    ha="center", va="center", rotation=90,
+                    fontsize=8, fontweight="bold",
+                    bbox={"facecolor": "white", "edgecolor": "none", "alpha": 0.8, "pad": 0.8},
                 )
 
     # -------- Axis labels & ticks --------
@@ -518,5 +519,34 @@ def save_latex_table(
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text("\n".join(lines))
+    out_path.write_text("\n".join(lines), encoding="utf-8")
     print(f"[Save] LaTeX table → {out_path}")
+
+
+def save_latex_table_pm(
+    agg_results: dict,
+    out_path: Path,
+    metrics: tuple[str, ...] = ("auroc", "auprc", "f1_at_val_thr", "mrr", "hits@10"),
+    caption: str = "Test results, mean $\\pm$ std over seeds.",
+    label: str = "tab:results-pm",
+):
+    """agg_results: {model: {metric: {"mean","std","n"}}} (test split)."""
+    names = list(agg_results.keys())
+    metrics = [m for m in metrics if m in agg_results[names[0]]]
+    lines = [
+        r"\begin{table}[t]", r"\centering",
+        r"\caption{" + caption + "}", r"\label{" + label + "}",
+        r"\begin{tabular}{l" + "c" * len(metrics) + "}", r"\toprule",
+        "Model & " + " & ".join(m.upper().replace("_", r"\_") for m in metrics) + r" \\",
+        r"\midrule",
+    ]
+    for name in names:
+        cells = []
+        for m in metrics:
+            d = agg_results[name].get(m)
+            cells.append(f"{d['mean']:.3f} $\\pm$ {d['std']:.3f}" if d else "-")
+        lines.append(name.replace("_", r"\_") + " & " + " & ".join(cells) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text("\n".join(lines), encoding="utf-8")
+    print(f"[Save] LaTeX table (mean+-std) -> {out_path}")

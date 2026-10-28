@@ -182,9 +182,9 @@ def main():
     """Run the quantitative XAI command."""
     parser = workflow_parser(__doc__)
     parser.add_argument("--output-dir", type=Path, default=ROOT / "data/processed/xai_evaluation")
-    parser.add_argument("--cases-per-group", type=int, default=2)
+    parser.add_argument("--cases-per-group", type=int, default=5)
     parser.add_argument("--run-ig", action="store_true", help="Enable costly encoder gradient passes.")
-    parser.add_argument("--ig-case-limit", type=int, default=1)
+    parser.add_argument("--ig-case-limit", type=int, default=4)
     parser.add_argument("--ig-steps", type=int, nargs="+", default=[64, 128, 256])
     args = parser.parse_args()
     if args.cases_per_group < 1 or args.ig_case_limit < 1 or min(args.ig_steps) < 1:

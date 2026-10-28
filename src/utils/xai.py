@@ -649,13 +649,34 @@ class TokenExplainer:
         if (encoder is None) != (tokenizer is None):
             raise ValueError("Supply both encoder and tokenizer, or neither.")
         if encoder is None:
-            from transformers import AutoModel, AutoTokenizer
+            from transformers import AutoConfig, AutoModel, AutoTokenizer
             name = hf_name or default_name
             tokenizer = AutoTokenizer.from_pretrained(name, use_fast=True, cache_dir=cache_dir)
             # Mean pooling uses last_hidden_state, not an unused/random pooler head.
-            encoder = AutoModel.from_pretrained(
-                name, use_safetensors=True, cache_dir=cache_dir, add_pooling_layer=False,
-            )
+            config = AutoConfig.from_pretrained(name, cache_dir=cache_dir)
+            if config.model_type == "roberta" and "RobertaForMaskedLM" in (config.architectures or []):
+                from safetensors import safe_open
+                from safetensors.torch import load_file
+                from transformers.utils.hub import cached_file
+
+                # Restore every encoder tensor strictly, including safetensors tied aliases.
+                path = cached_file(name, "model.safetensors", cache_dir=cache_dir)
+                weights = load_file(path, device="cpu")
+                with safe_open(path, framework="pt", device="cpu") as stream:
+                    aliases = stream.metadata() or {}
+                encoder = AutoModel.from_config(config, add_pooling_layer=False)
+                encoder_state = {}
+                for key in encoder.state_dict():
+                    source = f"{encoder.base_model_prefix}.{key}"
+                    source = source if source in weights else aliases.get(source, source)
+                    if source not in weights:
+                        raise ValueError(f"The encoder checkpoint is missing {key}.")
+                    encoder_state[key] = weights[source]
+                encoder.load_state_dict(encoder_state, strict=True)
+            else:
+                encoder = AutoModel.from_pretrained(
+                    name, use_safetensors=True, cache_dir=cache_dir, add_pooling_layer=False,
+                )
         self.tokenizer = tokenizer
         self.encoder = encoder.to(self.device).eval()
         self.encoder.requires_grad_(False)
@@ -1200,7 +1221,7 @@ def render_unscored_protein_3d(structure):
     })
 
 
-def render_pdb_pocket_3d(structure, ligand_id, cutoff=4.5, show_labels=True):
+def render_pdb_pocket_3d(structure, ligand_id, cutoff=4.5, show_labels=True, *, whole_complex=False):
     """Create a 3Dmol.js iframe and a geometric pocket table, as in Visual.ipynb."""
     import numpy as np
 
@@ -1246,7 +1267,10 @@ def render_pdb_pocket_3d(structure, ligand_id, cutoff=4.5, show_labels=True):
         "pdb": structure["pdb"], "ligand": ligand["serials"],
         "pocket": pocket, "labels": bool(show_labels),
         "mode": "distance", "residues": [],
+        "whole_complex": bool(whole_complex),
     }
+    if whole_complex:
+        payload["focus"] = [atom["serial"] for atom in protein_atoms] + ligand["serials"]
     return {"html": _molecular_viewer_frame(payload), "rows": rows,
             "ligand": ligand, "residue_count": len(rows)}
 
@@ -1352,10 +1376,154 @@ def render_residue_attribution_3d(structure, sequence, residue_scores, chain,
             "mapped_count": count, "observed_count": len(rows), "identity": mapping["identity"]}
 
 
+def render_drug_3d(smiles, atom_scores=None, *, drug_id="", protein_id=""):
+    """Generate a reproducible drug conformer with optional canonical-atom IG colors."""
+    import numpy as np
+    from rdkit import Chem
+    from rdkit.Chem import AllChem
+
+    mol = Chem.MolFromSmiles(smiles.strip()) if isinstance(smiles, str) else None
+    if mol is None or not 1 <= mol.GetNumAtoms() <= 200:
+        raise ValueError("Provide valid SMILES with 1–200 atoms for the drug 3D viewer.")
+    canonical = Chem.MolToSmiles(mol, canonical=True, isomericSmiles=False)
+    mol = Chem.MolFromSmiles(canonical)
+    scores = None if atom_scores is None else np.asarray(atom_scores, dtype=float)
+    if scores is not None and (scores.ndim != 1 or len(scores) != mol.GetNumAtoms() or np.isinf(scores).any()):
+        raise ValueError("Provide one finite or NaN IG score per canonical SMILES atom.")
+    for index, atom in enumerate(mol.GetAtoms()):
+        atom.SetIntProp("_xaiAtomIndex", index)
+    geometry = Chem.AddHs(mol)
+    params = AllChem.ETKDGv3()
+    params.randomSeed, params.numThreads, params.maxIterations = 42, 1, 300
+    if hasattr(params, "timeout"):
+        params.timeout = 15
+    embedded = AllChem.EmbedMolecule(geometry, params)
+    if embedded < 0:
+        params.useRandomCoords = True
+        embedded = AllChem.EmbedMolecule(geometry, params)
+    if embedded < 0:
+        raise ValueError("Could not generate a 3D conformer for this molecule; try a smaller valid molecule.")
+    optimization, converged = "embedding only", None
+    if AllChem.MMFFHasAllMoleculeParams(geometry):
+        optimization = "MMFF94"
+        converged = AllChem.MMFFOptimizeMolecule(geometry, maxIters=200) == 0
+    elif AllChem.UFFHasAllMoleculeParams(geometry):
+        optimization = "UFF"
+        converged = AllChem.UFFOptimizeMolecule(geometry, maxIters=200) == 0
+    # Remove only added hydrogens; keep the original canonical atom order intact.
+    geometry = Chem.RemoveHs(geometry)
+    if (len(geometry.GetAtoms()) != mol.GetNumAtoms()
+            or any(not atom.HasProp("_xaiAtomIndex") or atom.GetIntProp("_xaiAtomIndex") != index
+                   for index, atom in enumerate(geometry.GetAtoms()))
+            or not np.isfinite(geometry.GetConformer().GetPositions()).all()):
+        raise ValueError("Conformer atom mapping or coordinates are invalid.")
+    scale = float(np.max(np.abs(scores[np.isfinite(scores)]))) if scores is not None and np.isfinite(scores).any() else 1.0
+    annotations, rows = [], []
+    for index, atom in enumerate(mol.GetAtoms()):
+        value = float(scores[index]) if scores is not None else float("nan")
+        valid = math.isfinite(value)
+        ratio = min(abs(value) / (scale or 1.0), 1.0) if valid else 0.0
+        target = (245, 185, 0) if value >= 0 else (27, 131, 190)
+        rgb = [round(a + (b - a) * ratio) for a, b in zip((226, 232, 240), target)]
+        label = f"{atom.GetSymbol()}{index + 1}"
+        text = f"Drug {drug_id or '(SMILES preview)'} | Protein {protein_id or '(not selected)'}\n{label} | canonical atom index: {index}"
+        text += f"\nAtom attribution (IG projection): {value:.6g}" if valid else "\nIG not computed" if scores is None else "\nAttribution unavailable (uncovered or encoder-truncated)"
+        annotations.append({"index": index, "label": label, "text": text,
+                            "color": "#" + "".join(f"{component:02x}" for component in rgb)})
+        rows.append([index, atom.GetSymbol(), value if valid else None])
+    payload = {"mode": "drug", "sdf": Chem.MolToMolBlock(geometry), "pdb": "", "ligand": [],
+               "pocket": [], "residues": [], "atoms": annotations, "scored": scores is not None,
+               "scored_count": sum(row[2] is not None for row in rows)}
+    return {"html": _molecular_viewer_frame(payload), "rows": rows, "canonical_smiles": canonical,
+            "molblock": payload["sdf"], "atom_count": mol.GetNumAtoms(),
+            "optimization": optimization, "optimization_converged": converged,
+            "fragment_count": len(Chem.GetMolFrags(mol)),
+            "note": "RDKit-generated conformer (ETKDGv3, seed 42); not an experimental structure or protein binding pose. Stereochemistry follows the project's non-isomeric canonical SMILES."}
+
+
+def render_protein_drug_3d(structure, smiles, chain, *, drug_id="", protein_id="",
+                           prefer_complex=True, ligand_id=None, cutoff=4.5):
+    """Show a matching PDB ligand pose, or separate protein/drug conformers together."""
+    import numpy as np
+    from rdkit import Chem
+    from rdkit.Chem import AllChem
+
+    template = Chem.MolFromSmiles(smiles.strip()) if isinstance(smiles, str) else None
+    if template is None or not 1 <= template.GetNumAtoms() <= 200:
+        raise ValueError("Provide valid source drug SMILES with 1–200 atoms.")
+    canonical = Chem.MolToSmiles(template, canonical=True, isomericSmiles=False)
+    template = Chem.MolFromSmiles(canonical)
+    protein_atoms = [atom for atom in structure["atoms"] if atom["record"] == "ATOM" and atom["chain"] == chain]
+    if not protein_atoms:
+        raise ValueError("The selected protein chain has no coordinates.")
+    candidates = list(structure["ligands"])
+    if ligand_id in candidates:
+        candidates.remove(ligand_id)
+        candidates.insert(0, ligand_id)
+    if prefer_complex:
+        for identity in candidates:
+            ligand = structure["ligands"][identity]
+            if len(ligand["serials"]) != template.GetNumAtoms():
+                continue
+            selected = set(ligand["serials"])
+            atoms = [atom for atom in structure["atoms"] if atom["serial"] in selected]
+            # Require a pocket near the selected protein chain, not a different assembly copy.
+            xyz = np.asarray([atom["xyz"] for atom in protein_atoms])
+            distance = min(float(np.linalg.norm(xyz - atom["xyz"], axis=1).min()) for atom in atoms)
+            if distance > cutoff:
+                continue
+            pdb = "\n".join([atom["line"] for atom in atoms] + ["END"])
+            try:
+                candidate = Chem.MolFromPDBBlock(pdb, sanitize=False, removeHs=False, proximityBonding=True)
+                if candidate is None:
+                    continue
+                candidate = AllChem.AssignBondOrdersFromTemplate(template, candidate)
+                if Chem.MolToSmiles(candidate, canonical=True, isomericSmiles=False) != canonical:
+                    continue
+            except (ValueError, RuntimeError):
+                continue
+            pocket = render_pdb_pocket_3d(structure, identity, cutoff, show_labels=False, whole_complex=True)
+            return dict(pocket, mode="matched_complex", canonical_smiles=canonical, ligand_id=identity,
+                        note=f"Protein {protein_id}, chain {chain or '(blank)'}, with drug {drug_id}. "
+                             f"PDB ligand {ligand['resname']} matches the drug's non-isomeric molecular graph. "
+                             "Original PDB coordinates are preserved; this does not validate stereochemistry, protonation, affinity, or XAI scores.")
+
+    drug = render_drug_3d(canonical, drug_id=drug_id, protein_id=protein_id)
+    molecule = Chem.MolFromMolBlock(drug["molblock"], removeHs=False)
+    coordinates = np.asarray([atom["xyz"] for atom in protein_atoms])
+    conformer = molecule.GetConformer()
+    drug_coordinates = conformer.GetPositions()
+    # A visible spatial gap prevents the preview from implying a predicted contact pose.
+    shift = (coordinates.min(0) + coordinates.max(0)) / 2 - drug_coordinates.mean(0)
+    shift[0] = coordinates[:, 0].max() + 10.0 - drug_coordinates[:, 0].min()
+    for index, position in enumerate(drug_coordinates + shift):
+        conformer.SetAtomPosition(index, position.tolist())
+    annotations = [{"index": atom.GetIdx(), "label": f"{atom.GetSymbol()}{atom.GetIdx()+1}",
+                    "text": f"Drug {drug_id}\n{atom.GetSymbol()}{atom.GetIdx()+1} | canonical atom index: {atom.GetIdx()}\nGenerated conformer; no binding pose or IG score"}
+                   for atom in molecule.GetAtoms()]
+    payload = {"mode": "assembly", "pdb": structure["pdb"], "sdf": Chem.MolToMolBlock(molecule),
+               "chain": chain, "drug_id": str(drug_id), "protein_id": str(protein_id),
+               "atoms": annotations, "residues": [], "ligand": [], "pocket": []}
+    return {"html": _molecular_viewer_frame(payload), "mode": "separate_conformers", "rows": [],
+            "canonical_smiles": canonical, "ligand_id": None, "molblock": payload["sdf"],
+            "note": f"Protein {protein_id} and drug {drug_id} share one viewer. "
+                    "The generated drug conformer is placed 10 Å beyond the protein's bounding box for comparison. "
+                    "This is not a bound complex or docking result. No matching ligand pose was used. "
+                    "Other PDB ligands are hidden to avoid confusing them with the selected drug."}
+
+
 def _molecular_viewer_frame(payload):
     """Share the frame implementation between geometric and model-score views."""
     # Protect both the script context and the enclosing srcdoc attribute.
     encoded = json.dumps(payload).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+    initial_legend = (
+        "Loading protein and drug together; separate conformers, not a binding pose." if payload["mode"] == "assembly" else
+        "Drug conformer viewer. Loading atom styles and hover controls…" if payload["mode"] == "drug" else
+        '<b>Ligand:</b> green sticks · <b>Protein:</b> gray cartoon<br>'
+        '<b>Minimum heavy-atom distance:</b> <span style="color:#e17055">≤3 Å</span> · '
+        '<span style="color:#6c5ce7">3–4.5 Å</span> · <span style="color:#0984e3">&gt;4.5 Å</span><br>'
+        'Geometric contacts; colors do not represent HGT attribution or confirmed bond types.'
+    )
     document = """<!doctype html><html><head><meta charset="utf-8">
 <style>
 body{margin:0;font:14px Arial,sans-serif;background:#fff;color:#334155}
@@ -1371,10 +1539,7 @@ font-size:13px;line-height:1.5;pointer-events:none;max-width:90%}
 <label id="residue-control" style="display:none">Residue <select id="residue-selector" aria-label="Inspect residue"></select></label>
 <span>Drag to rotate · Scroll to zoom</span></div>
 <div id="status">Loading molecular viewer…</div><div id="viewer"><div id="tooltip"></div></div>
-<div id="legend" class="legend"><b>Ligand:</b> green sticks · <b>Protein:</b> gray cartoon<br>
-<b>Minimum heavy-atom distance:</b> <span style="color:#e17055">≤3 Å</span> ·
-<span style="color:#6c5ce7">3–4.5 Å</span> · <span style="color:#0984e3">&gt;4.5 Å</span><br>
-Geometric contacts; colors do not represent HGT attribution or confirmed bond types.</div>
+<div id="legend" class="legend">__INITIAL_LEGEND__</div>
 <script src="https://3dmol.org/build/3Dmol-min.js"
 onerror="document.getElementById('status').textContent='Could not load 3Dmol.js. Check your internet connection and reload the structure.'"></script>
 <script>
@@ -1382,9 +1547,12 @@ const data=__PAYLOAD__;
 if(typeof $3Dmol!=='undefined'){
  try{
   const viewer=$3Dmol.createViewer(document.getElementById('viewer'),{backgroundColor:'white'});
-  viewer.addModel(data.pdb,'pdb');
+  if(data.mode==='assembly'){
+   viewer.addModel(data.pdb,'pdb');viewer.addModel(data.sdf,'sdf');
+  }else viewer.addModel(data.sdf||data.pdb,data.sdf?'sdf':'pdb');
   viewer.setStyle({hetflag:false},{cartoon:{color:'lightgray'}});
-  if(data.ligand.length) viewer.addStyle({serial:data.ligand},{stick:{colorscheme:'greenCarbon',radius:0.18}});
+  if(data.ligand.length) viewer.addStyle({serial:data.ligand},data.whole_complex?{stick:{colorscheme:'greenCarbon',radius:0.28},sphere:{colorscheme:'greenCarbon',scale:0.3}}:{stick:{colorscheme:'greenCarbon',radius:0.18}});
+  if(data.whole_complex) document.getElementById('pocket').textContent='Fit complex';
   const lookup={};
   for(const residue of data.residues){
    for(const serial of residue.serials) lookup[serial]=residue;
@@ -1420,6 +1588,48 @@ if(typeof $3Dmol!=='undefined'){
    document.getElementById('legend').textContent='Protein structure loaded. Compute residue scores to enable score colors and hover values.';
    document.getElementById('pocket').textContent='Protein view';
   }
+  if(data.mode==='drug'){
+   const tooltip=document.getElementById('tooltip');
+   const atoms=viewer.selectedAtoms({});
+   if(atoms.length!==data.atoms.length) throw new Error('Conformer atom count differs from canonical atom mapping');
+   atoms.forEach((atom,index)=>{atom.drugEntry=data.atoms[index]});
+   const show=atom=>{tooltip.textContent=atom.drugEntry.text;tooltip.style.display='block'};
+   const color=atom=>data.scored?atom.drugEntry.color:undefined;
+   viewer.setStyle({},data.scored?{stick:{radius:0.18,colorfunc:color},sphere:{scale:0.28,colorfunc:color}}:{stick:{radius:0.18},sphere:{scale:0.28}});
+   viewer.setHoverable({},true,show,()=>{tooltip.style.display='none'});
+   viewer.setClickable({},true,show);
+   const selector=document.getElementById('residue-selector');selector.setAttribute('aria-label','Inspect atom');
+   const label=document.getElementById('residue-control');label.firstChild.textContent='Atom ';label.style.display='inline';
+   const empty=document.createElement('option');empty.value='';empty.textContent='Inspect an atom…';selector.appendChild(empty);
+   data.atoms.forEach((entry,index)=>{const option=document.createElement('option');option.value=String(index);option.textContent=entry.label;selector.appendChild(option)});
+   selector.onchange=()=>{if(selector.value!==''){const atom=atoms[Number(selector.value)];viewer.zoomTo({index:atom.index});viewer.render();show(atom)}};
+   document.getElementById('pocket').textContent='Fit molecule';
+   document.getElementById('legend').textContent=data.scored?'Atom IG projection: blue = negative; yellow = positive; gray = zero/unavailable. Scores explain the pair logit relative to the PAD baseline, not HGT atom attention.':'Element colors; IG has not been computed. Hover or click an atom to inspect it.';
+  }
+  if(data.mode==='assembly'){
+   viewer.setStyle({},{});
+   viewer.setStyle({model:0,chain:data.chain,hetflag:false},{cartoon:{color:'#74b9cf'}});
+   viewer.setStyle({model:1},{stick:{radius:0.22,colorscheme:'greenCarbon'},sphere:{scale:0.28,colorscheme:'greenCarbon'}});
+   const tooltip=document.getElementById('tooltip');
+   const atoms=viewer.selectedAtoms({model:1});
+   if(atoms.length!==data.atoms.length) throw new Error('Drug conformer atom mapping differs');
+   atoms.forEach((atom,index)=>{atom.drugEntry=data.atoms[index]});
+   const show=atom=>{tooltip.textContent=atom.drugEntry?atom.drugEntry.text:'Protein '+data.protein_id+String.fromCharCode(10)+atom.resn+atom.resi+' | chain '+atom.chain+String.fromCharCode(10)+'No residue score in this comparison view';tooltip.style.display='block'};
+   viewer.setHoverable({model:0,chain:data.chain,hetflag:false},true,show,()=>{tooltip.style.display='none'});
+   viewer.setClickable({model:0,chain:data.chain,hetflag:false},true,show);
+   viewer.setHoverable({model:1},true,show,()=>{tooltip.style.display='none'});
+   viewer.setClickable({model:1},true,show);
+   const selector=document.getElementById('residue-selector');selector.setAttribute('aria-label','Inspect drug atom');
+   const label=document.getElementById('residue-control');label.firstChild.textContent='Drug atom ';label.style.display='inline';
+   const empty=document.createElement('option');empty.value='';empty.textContent='Inspect drug atom…';selector.appendChild(empty);
+   data.atoms.forEach((entry,index)=>{const option=document.createElement('option');option.value=String(index);option.textContent=entry.label;selector.appendChild(option)});
+   selector.onchange=()=>{if(selector.value!==''){const atom=atoms[Number(selector.value)];viewer.zoomTo({model:1,index:atom.index});viewer.render();show(atom)}};
+   for(const [text,selection] of [['Protein',{model:0,chain:data.chain,hetflag:false}],['Drug',{model:1}]]){
+    const button=document.createElement('button');button.textContent=text;button.onclick=()=>{viewer.zoomTo(selection);viewer.render()};document.querySelector('.toolbar').appendChild(button);
+   }
+   document.getElementById('pocket').textContent='Fit both';
+   document.getElementById('legend').textContent='Protein: blue cartoon. Selected drug: green sticks. Separate conformers placed alongside each other; NOT a binding pose or docking prediction. Other PDB ligands are hidden.';
+  }
   for(const residue of data.pocket){
    viewer.addStyle({serial:residue.serials},{stick:{color:residue.color,radius:0.13}});
    if(data.labels) viewer.addLabel(residue.label,{
@@ -1427,15 +1637,18 @@ if(typeof $3Dmol!=='undefined'){
    });
   }
   const focus=data.focus||data.ligand.concat(data.pocket.flatMap(residue=>residue.serials));
-  document.getElementById('pocket').onclick=()=>{viewer.zoomTo({serial:focus});viewer.render()};
+  const focusSelection=data.mode==='assembly'?{or:[{model:0,chain:data.chain,hetflag:false},{model:1}]}:data.mode==='drug'?{}:{serial:focus};
+  document.getElementById('pocket').onclick=()=>{viewer.zoomTo(focusSelection);viewer.render()};
   document.getElementById('whole').onclick=()=>{viewer.zoomTo();viewer.render()};
-  viewer.zoomTo({serial:focus});viewer.render();
+  viewer.zoomTo(focusSelection);viewer.render();
   document.getElementById('status').textContent=data.mode==='attribution'?data.scored_count+' scored residues · chain '+data.chain:data.mode==='structure'?'Protein structure · scores not yet computed':data.pocket.length+' pocket residues';
+  if(data.mode==='drug') document.getElementById('status').textContent=data.atoms.length+' atoms · '+(data.scored?data.scored_count+' with IG scores':'conformer preview');
+  if(data.mode==='assembly') document.getElementById('status').textContent='Protein '+data.protein_id+' + drug '+data.drug_id+' · separate conformers';
   window.addEventListener('resize',()=>{viewer.resize();viewer.render()});
  }catch(error){document.getElementById('status').textContent='Viewer error: '+error.message}
 }
-</script></body></html>""".replace("__PAYLOAD__", encoded)
-    title = "Protein residue attribution 3D" if payload["mode"] == "attribution" else "Protein–ligand 3D pocket"
+</script></body></html>""".replace("__PAYLOAD__", encoded).replace("__INITIAL_LEGEND__", initial_legend)
+    title = "Protein and selected drug 3D" if payload["mode"] == "assembly" else "Drug atom attribution 3D" if payload["mode"] == "drug" else "Protein residue attribution 3D" if payload["mode"] == "attribution" else "Protein–ligand 3D pocket"
     frame = (
         f'<iframe title="{title}" sandbox="allow-scripts" '
         'style="width:100%;height:715px;border:1px solid #e2e8f0;border-radius:12px;" '

@@ -144,28 +144,40 @@ def check_ppi_source(config: DatasetConfig, pipeline: DTIDataPipeline, df_raw: p
 
     print(f"    Độ dài FASTA trung bình/median trong BindingDB (clean): {binding_lengths.mean():.0f} / {bindingdb_median:.0f}")
     print(f"    Độ dài sequence trung bình/median trong HuRI (clean, unique): {ppi_lengths.mean():.0f} / {huri_median:.0f}")
-    print(f"    Exact string match: {exact_overlap} / {len(binding_fastas)} protein BindingDB")
+    print(f"    Overlap ở MỨC NODE (protein có mặt ở đâu đó trong HuRI, chưa cần tạo cạnh): "
+          f"{exact_overlap} / {len(binding_fastas)} protein BindingDB")
 
-    if exact_overlap == 0 and abs(bindingdb_median - huri_median) > 100:
+    # Node-level overlap (above) is necessary but not sufficient for an edge -
+    # an edge also needs the OTHER endpoint of that HuRI pair to itself be in
+    # our 946-protein set. Count that separately so "node overlap is decent
+    # but edge count is tiny" (sparse connectivity among the overlapping
+    # subset) can be told apart from "node overlap itself is near-zero"
+    # (HuRI just doesn't cover this class of protein at all).
+    protein1_clean = pd.Series([
+        BiologicalStandardizer.sanitize_fasta(s, config.min_fasta_length, config.max_fasta_length)
+        for s in ppi_df[protein1_col]
+    ])
+    protein2_clean = pd.Series([
+        BiologicalStandardizer.sanitize_fasta(s, config.min_fasta_length, config.max_fasta_length)
+        for s in ppi_df[protein2_col]
+    ])
+    both_sides_match = (protein1_clean.isin(binding_fastas)) & (protein2_clean.isin(binding_fastas))
+    print(f"    Overlap ở MỨC EDGE (cả 2 đầu cặp PPI đều nằm trong BindingDB): {int(both_sides_match.sum())} / {len(ppi_df)} dòng HuRI")
+
+    if exact_overlap > 10 and both_sides_match.sum() <= 5:
         print(
-            "    >>> Độ dài trung bình lệch nhau nhiều (>100 residue) trong khi exact match = 0 "
-            "-> nhiều khả năng HuRI dùng chuỗi full-length UniProt canonical, còn BindingDB dùng "
-            "construct/domain ngắn hơn (chỉ phần dùng trong assay) -> cùng 1 protein nhưng string "
-            "khác nhau, match thất bại dù CÓ overlap sinh học thật."
+            "    >>> Overlap mức node khá (nhiều protein BindingDB CÓ xuất hiện trong HuRI), nhưng "
+            "mức edge lại cực nhỏ - tức các protein đó tồn tại trong HuRI nhưng HIẾM KHI tương tác "
+            "VỚI NHAU (chúng tương tác chủ yếu với các protein khác ngoài tập 946 của BindingDB). "
+            "Đây là overlap thấp thật ở mức kết nối, không phải lỗi match."
         )
+    elif exact_overlap <= 10:
         print(
-            "    -> Nếu muốn khai thác PPI này, cần match theo UniProt ID (cột target_id gốc của "
-            "BindingDB) thay vì theo chuỗi sequence - nhưng cần kiểm HuRI's Protein1_ID/Protein2_ID "
-            "có đúng là UniProt ID không trước (nhiều khả năng là Ensembl ID, lại cần crosswalk)."
+            "    >>> Overlap mức node đã rất thấp ngay từ đầu - khớp với giả thuyết HuRI (xây bằng "
+            "Yeast two-hybrid) có độ phủ kém với protein màng/receptor (GPCR, kinase...) vốn chiếm "
+            "phần lớn tập target của BindingDB_Kd. Đây là giới hạn dữ liệu thật, nên ghi vào report."
         )
-    elif exact_overlap == 0:
-        print(
-            "    >>> Độ dài tương đồng nhưng exact match vẫn = 0 -> có vẻ đúng là overlap sinh học "
-            "thấp thật giữa 946 protein BindingDB_Kd và tập protein trong HuRI - ghi vào report như "
-            "một giới hạn đã biết."
-        )
-    else:
-        print(f"    >>> Có {exact_overlap} protein khớp exact string nhưng graph vẫn 0 cạnh - có bug, báo t ngay.")
+
     print()
 
 

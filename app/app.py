@@ -11,6 +11,7 @@ import json
 import os
 import re
 import sys
+import time
 from functools import lru_cache
 from pathlib import Path
 
@@ -42,6 +43,7 @@ from utils.xai import (  # noqa: E402
     render_protein_drug_3d,
 )
 from utils.graph_viz import plot_graph_overview_3d, plot_node_subgraph_3d  # noqa: E402
+from utils.molecular_sources import resolve_drug_smiles, resolve_protein_sequence, protein_accession
 
 
 DATA_PATH = Path(os.environ.get("DTI_DATA_PATH", ROOT / "data/processed/real_hetero_data.pt"))
@@ -385,21 +387,69 @@ def _ligand_options(structure):
     return gr.update(choices=choices, value=selected, interactive=bool(choices))
 
 
-def _matching_structure_for_selection(protein_id, sequence, state=None):
-    index = _resolve_index(protein_id, "protein")
-    identity = _external_id("protein", index)
-    # Prefer authoritative raw metadata over a field left over from another target.
+_PREVIEW_STRUCTURE_FAILURES = {}
+MOLECULAR_METADATA_CACHE = ROOT / "data/raw/molecular_metadata"
+
+
+def _preview_identity(value, entity):
+    """Use graph identifiers when mapped, retaining external IDs for previews."""
+    text = str(value or "").strip()
     try:
-        source_sequence = _source_protein_sequence(identity)
+        return _external_id(entity, _resolve_index(text, entity))
     except ValueError:
-        if not sequence:
-            raise
-        source_sequence = sequence
-    sequence = "".join(source_sequence.split()).upper().rstrip("*")
+        return text
+
+
+@lru_cache(maxsize=128)
+def _preview_protein_source(protein_id):
+    """Prefer training source sequences, then resolve an external UniProt entry."""
+    identity = protein_accession(_preview_identity(protein_id, "protein"))
+    try:
+        return identity, _source_protein_sequence(identity), "Local training source"
+    except ValueError:
+        record = resolve_protein_sequence(identity, cache_dir=MOLECULAR_METADATA_CACHE)
+        return record["id"], record["sequence"], record["source"]
+
+
+@lru_cache(maxsize=128)
+def _preview_drug_source(drug_id, smiles):
+    """Resolve preview SMILES without requiring a graph node."""
+    identity = _preview_identity(drug_id, "drug")
+    if str(smiles or "").strip():
+        return identity, str(smiles).strip(), "Entered SMILES"
+    if not identity:
+        raise ValueError("Enter a PubChem CID, compound name, or Drug 3D SMILES.")
+    try:
+        return identity, _source_drug_smiles(identity), "Local training source"
+    except ValueError:
+        record = resolve_drug_smiles(identity, cache_dir=MOLECULAR_METADATA_CACHE)
+        return record["id"], record["smiles"], record["source"]
+
+
+@lru_cache(maxsize=16)
+def _preview_drug_view(smiles, drug_id, protein_id):
+    """Reuse bounded conformer previews for repeated selections."""
+    return render_drug_3d(smiles, drug_id=drug_id, protein_id=protein_id)
+
+
+def _matching_structure_for_selection(protein_id, sequence, state=None):
+    identity, sequence, sequence_source = _preview_protein_source(protein_id)
     signature = hashlib.sha256(sequence.encode()).hexdigest()
     if state and state.get("protein_id") == identity and state.get("sequence_sha256") == signature:
         return state, sequence
-    result = find_protein_structure(identity, sequence, cache_dir=ROOT / "data/raw/structures")
+    key = (identity, signature)
+    failure = _PREVIEW_STRUCTURE_FAILURES.get(key)
+    if failure and time.monotonic() < failure[0]:
+        raise ValueError(failure[1])
+    try:
+        result = find_protein_structure(identity, sequence, cache_dir=ROOT / "data/raw/structures")
+    except (ValueError, OSError) as error:
+        if len(_PREVIEW_STRUCTURE_FAILURES) >= 128:
+            _PREVIEW_STRUCTURE_FAILURES.pop(next(iter(_PREVIEW_STRUCTURE_FAILURES)))
+        _PREVIEW_STRUCTURE_FAILURES[key] = (time.monotonic() + 60, str(error))
+        raise
+    _PREVIEW_STRUCTURE_FAILURES.pop(key, None)
+    result["sequence_source"] = sequence_source
     result["source"] = f"{result['provider']} {result['structure_id']}"
     return result, sequence
 
@@ -492,13 +542,12 @@ def _source_drug_smiles(drug_id):
 def show_drug_3d(drug_id, protein_id, smiles, n_steps=128, explain=False):
     """Preview a source drug conformer or color it using pair-conditioned atom IG."""
     try:
-        drug_idx = _resolve_index(drug_id, "drug") if str(drug_id or "").strip() or explain else None
-        identity = _external_id("drug", drug_idx) if drug_idx is not None else ""
-        text = str(smiles or "").strip() or _source_drug_smiles(identity)
+        drug_idx = _resolve_index(drug_id, "drug") if explain else None
+        protein_idx = _resolve_index(protein_id, "protein") if explain else None
+        identity, text, source = _preview_drug_source(drug_id, smiles)
         result = None
         attribution_error = None
         if explain:
-            protein_idx = _resolve_index(protein_id, "protein")
             try:
                 result = map_attention_to_smiles_atoms(_token_explainer("drug"), drug_idx, protein_idx, text, int(n_steps))
                 text = result["canonical_smiles"]
@@ -506,9 +555,9 @@ def show_drug_3d(drug_id, protein_id, smiles, n_steps=128, explain=False):
                 if "Encoder features do not match the stored" not in str(error):
                     raise
                 attribution_error = str(error)
-        view = render_drug_3d(text, result["atom_scores"] if result is not None else None,
-                              drug_id=identity, protein_id=str(protein_id or "").strip())
-        note = f"{view['note']}\n\n**Canonical SMILES:** `{view['canonical_smiles']}`\n\n**Geometry:** {view['optimization']}"
+        view = (render_drug_3d(text, result["atom_scores"], drug_id=identity, protein_id=str(protein_id or "").strip())
+                if result is not None else _preview_drug_view(text, identity, str(protein_id or "").strip()))
+        note = f"**Molecule source:** {source} · **Drug:** `{html.escape(identity)}`\n\n{view['note']}\n\n**Canonical SMILES:** `{view['canonical_smiles']}`\n\n**Geometry:** {view['optimization']}"
         if view["optimization_converged"] is False:
             note += " (iteration limit reached; geometry is approximate)"
         if view["fragment_count"] > 1:
@@ -539,29 +588,45 @@ def explain_drug_3d(drug_id, protein_id, smiles, n_steps):
 
 
 def show_protein_and_drug(drug_id, protein_id, smiles, sequence, state, chain, automatic, prefer_complex, ligand_id):
-    """Resolve the selected pair and display both molecules in one 3D viewer."""
+    """Show independently resolved molecules, retaining a partial view on failure."""
+    drug, protein, problems = None, None, []
     try:
-        drug_idx, protein_idx = _resolve_index(drug_id, "drug"), _resolve_index(protein_id, "protein")
-        drug_name, protein_name = _external_id("drug", drug_idx), _external_id("protein", protein_idx)
-        source = str(smiles or "").strip() or _source_drug_smiles(drug_name)
+        drug_name, source, drug_source = _preview_drug_source(drug_id, smiles)
+        drug = _preview_drug_view(source, drug_name, str(protein_id or "").strip())
+    except (OSError, ValueError, KeyError, RuntimeError) as error:
+        problems.append("Drug: " + str(error))
+    try:
         if automatic:
-            state, sequence = _matching_structure_for_selection(protein_name, sequence, state)
-            chain = state["chain"]
+            state, sequence = _matching_structure_for_selection(protein_id, sequence, state)
+            chain, protein_name = state["chain"], state["protein_id"]
         else:
             if not state:
-                raise ValueError("Load a protein structure first, or enable automatic structure lookup.")
-            sequence = _source_protein_sequence(protein_name) if not str(sequence or "").strip() else sequence
-        map_pdb_chain_to_sequence(state["structure"], sequence, chain)
-        result = render_protein_drug_3d(state["structure"], source, chain,
-                                        drug_id=drug_name, protein_id=protein_name,
-                                        prefer_complex=prefer_complex, ligand_id=ligand_id)
-        mode = "Matched PDB complex" if result["mode"] == "matched_complex" else "Separate conformers (not docking)"
-        note = _structure_source_note(state) + "\n\n**View mode:** " + mode + "\n\n" + result["note"]
-        if result["mode"] == "separate_conformers":
-            note += "\n\nTo view a bound pose like a protein–ligand complex, load a matching complex PDB or docking result under **Upload and pocket settings**, then disable automatic lookup and reload this view."
-        return result["html"], note
+                raise ValueError("Load a protein structure first, or enable automatic lookup.")
+            if str(protein_id or "").strip():
+                protein_name, sequence, _ = _preview_protein_source(protein_id)
+                map_pdb_chain_to_sequence(state["structure"], sequence, chain)
+            else:
+                protein_name = "Uploaded protein"
+        protein = render_unscored_protein_3d(state["structure"])
     except (OSError, ValueError, KeyError, RuntimeError) as error:
-        raise gr.Error(str(error)) from error
+        problems.append("Protein: " + str(error))
+    if drug is not None and protein is not None:
+        try:
+            result = render_protein_drug_3d(state["structure"], source, chain,
+                drug_id=drug_name, protein_id=protein_name,
+                prefer_complex=prefer_complex, ligand_id=ligand_id)
+            mode = "Matched PDB complex" if result["mode"] == "matched_complex" else "Separate conformers (not docking)"
+            note = _structure_source_note(state) + "\n\n**Drug source:** " + drug_source
+            note += "\n\n**View mode:** " + mode + "\n\n" + result["note"]
+            return result["html"], note
+        except (OSError, ValueError, KeyError, RuntimeError) as error:
+            problems.append("Combined view: " + str(error))
+    # Failed lookups never erase an independently available molecule or invent a pose.
+    if drug is not None:
+        return drug["html"], "**Drug-only preview.** " + "\n\n".join(html.escape(message) for message in problems)
+    if protein is not None:
+        return protein, _structure_source_note(state) + "\n\n**Protein-only preview.** " + "\n\n".join(html.escape(message) for message in problems)
+    return "No 3D coordinates are available for these inputs.", "\n\n".join(html.escape(message) for message in problems)
 
 
 def clear_drug_3d(active, drug_id, protein_id, smiles):
@@ -739,20 +804,21 @@ with gr.Blocks(title="DTI Predictor") as demo:
         with gr.Tab("Predict and explain"):
             gr.Markdown(
                 "The prediction uses the checkpoint's reconstructed training graph. "
-                "A candidate pair is not added to that graph when its score is computed."
+                "A candidate pair is not added to that graph when its score is computed. "
+                "3D previews also accept external molecules; prediction and IG require mapped graph identifiers."
             )
             structure_state = gr.State()
             residue_overlay_active = gr.State(False)
             with gr.Row():
                 with gr.Column(scale=1):
-                    drug_input = gr.Textbox(label="Drug identifier (PubChem CID)", placeholder="e.g. 444607")
+                    drug_input = gr.Textbox(label="Drug identifier (PubChem CID or name)", placeholder="e.g. 444607")
                     protein_input = gr.Textbox(label="Target identifier (UniProt)", placeholder="e.g. P00918")
                     predict_button = gr.Button("Predict interaction", variant="primary")
                     result_output = gr.HTML()
                     gr.Markdown("### 3D structure")
                     automatic_structure = gr.Checkbox(value=True, label="Find a matching structure automatically")
                     auto_structure_button = gr.Button("Find matching 3D structure", variant="primary")
-                    gr.Markdown("Uses the selected UniProt ID: PDB first, then AlphaFold. Source and sequence coverage are shown beside the viewer.")
+                    gr.Markdown("Works with UniProt IDs outside the training graph. Local data and cached structures are reused; PDB/AlphaFold are queried only on demand.")
                     pdb_id_input = gr.Textbox(label="Manual PDB ID", value="", placeholder="e.g. 1CA2", max_lines=1)
                     with gr.Accordion("Upload and pocket settings", open=False):
                         pdb_file_input = gr.File(
@@ -773,11 +839,10 @@ with gr.Blocks(title="DTI Predictor") as demo:
                     with gr.Tabs():
                         with gr.Tab("Molecular 3D"):
                             gr.Markdown(
-                                "With automatic lookup enabled, choose **Show residue attention in 3D** "
-                                "to color the protein cartoon and inspect each residue's name and attention on hover. "
-                                "The matching structure and chain are selected for your protein automatically. "
-                                "Automatic lookup uses the selected protein's source sequence from local raw data when available. "
-                                "Encoder attention describes the protein; Integrated Gradients explains the selected pair."
+                                "Choose **Find matching 3D structure** to preview a UniProt protein, including IDs outside the graph. "
+                                "The structure and chain are validated against its local or UniProt sequence. "
+                                "For mapped graph pairs, residue attention describes the protein and Integrated Gradients explains the pair. "
+                                "If no structure is available, upload a matching PDB under **Upload and pocket settings**."
                             )
                             molecular_viewer = gr.HTML(
                                 '<div style="min-height:540px;display:flex;align-items:center;'
@@ -808,9 +873,9 @@ with gr.Blocks(title="DTI Predictor") as demo:
                             joint_note = gr.Markdown()
                             gr.Markdown("**Bound-complex example:** Drug ID `1986`, Target ID `P00918`, manual PDB `3HS4`, chain `A`. Choose **Load manual structure**, then **Show protein + drug together**. [RCSB structure](https://www.rcsb.org/structure/3HS4)")
                         with gr.Tab("Drug 3D"):
-                            gr.Markdown("Preview the selected drug as a rotatable 3D molecule, or compute pair-conditioned atom IG. Leave SMILES empty to read the selected drug's source from local raw data.")
+                            gr.Markdown("Preview a drug independently of the training graph, or compute atom IG for a mapped pair. Use a PubChem CID or compound name, or enter SMILES below. Local source data is preferred; external records and conformers are cached.")
                             drug_3d_state = gr.State()
-                            drug_3d_smiles = gr.Textbox(label="Drug 3D SMILES", lines=2, placeholder="Optional with a mapped Drug ID; or enter SMILES for a preview")
+                            drug_3d_smiles = gr.Textbox(label="Drug 3D SMILES", lines=2, placeholder="Optional with any PubChem CID/name; or enter SMILES for a preview")
                             drug_3d_steps = gr.Slider(8, 512, value=128, step=8, label="Drug IG integration steps")
                             with gr.Row():
                                 drug_preview_button = gr.Button("Load drug 3D", variant="primary")
@@ -821,14 +886,15 @@ with gr.Blocks(title="DTI Predictor") as demo:
                                 drug_3d_table = gr.Dataframe(headers=["Canonical atom index (0-based)", "Element", "IG projection"], datatype=["number", "str", "number"], interactive=False)
             predict_button.click(predict, [drug_input, protein_input], [result_output, graph_output])
             drug_outputs = [drug_3d_viewer, drug_3d_note, drug_3d_table, drug_3d_smiles, drug_3d_state]
-            drug_preview_event = drug_preview_button.click(show_drug_3d, [drug_input, protein_input, drug_3d_smiles], drug_outputs)
+            drug_preview_event = drug_preview_button.click(show_drug_3d, [drug_input, protein_input, drug_3d_smiles], drug_outputs,
+                                                          concurrency_limit=1, concurrency_id="molecular_preview")
             drug_ig_event = drug_ig_button.click(explain_drug_3d, [drug_input, protein_input, drug_3d_smiles, drug_3d_steps], drug_outputs)
             drug_preview_button.click(fn=None, cancels=[drug_ig_event])
             for editable in (drug_input, protein_input, drug_3d_smiles):
-                on_edit = editable.change if editable in (drug_input, protein_input) else editable.blur
+                on_edit = editable.input if editable in (drug_input, protein_input) else editable.blur
                 on_edit(clear_drug_3d, [drug_3d_state, drug_input, protein_input, drug_3d_smiles],
                         [drug_3d_viewer, drug_3d_note, drug_3d_table, drug_3d_state, drug_3d_smiles],
-                        cancels=[drug_preview_event, drug_ig_event])
+                        cancels=[drug_preview_event, drug_ig_event], queue=False)
             load_structure_event = load_structure_button.click(
                 load_molecular_structure,
                 [pdb_id_input, pdb_file_input, pocket_radius, residue_labels],
@@ -874,12 +940,13 @@ with gr.Blocks(title="DTI Predictor") as demo:
                 [drug_input, protein_input, drug_3d_smiles, sequence_input, structure_state,
                  protein_chain_input, automatic_structure, joint_prefer_complex, ligand_input],
                 [joint_viewer, joint_note],
+                concurrency_limit=1, concurrency_id="molecular_preview",
             )
             for editable in (drug_input, protein_input, drug_3d_smiles, sequence_input,
                              protein_chain_input, automatic_structure, joint_prefer_complex):
-                on_edit = editable.blur if editable in (drug_3d_smiles, sequence_input, protein_chain_input) else editable.change
+                on_edit = editable.blur if editable in (drug_3d_smiles, sequence_input, protein_chain_input) else editable.input
                 on_edit(lambda: ("Inputs changed. Reload the protein + drug view.", ""),
-                        outputs=[joint_viewer, joint_note], cancels=[joint_event])
+                        outputs=[joint_viewer, joint_note], cancels=[joint_event], queue=False)
             for source_event in (load_structure_event, update_pocket_event):
                 source_event.success(lambda: ("Structure changed. Reload the protein + drug view.", ""),
                                      outputs=[joint_viewer, joint_note])
@@ -901,6 +968,7 @@ with gr.Blocks(title="DTI Predictor") as demo:
                 find_structure_for_selection, [protein_input, sequence_input],
                 [structure_state, ligand_input, pdb_id_input, protein_chain_input, molecular_viewer,
                  structure_summary, pocket_table, sequence_input, residue_attribution_table, residue_overlay_active, attribution_notice],
+                concurrency_limit=1, concurrency_id="molecular_preview",
             )
             auto_structure_event.success(lambda: True, outputs=automatic_structure)
             auto_structure_event.success(lambda: ("Structure changed. Reload the protein + drug view.", ""),

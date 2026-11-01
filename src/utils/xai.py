@@ -1037,7 +1037,7 @@ def prepare_pdb_structure(pdb_text, *, require_ligand=True):
     return {"atoms": atoms, "ligands": ligands, "pdb": sanitized}
 
 
-def _structure_http_bytes(url):
+def _structure_http_bytes(url, *, timeout=12):
     """Read bounded public structure data from the supported HTTPS providers."""
     from urllib.error import HTTPError, URLError
     from urllib.parse import urlparse
@@ -1049,7 +1049,7 @@ def _structure_http_bytes(url):
     }:
         raise ValueError("Structure URLs must use an approved RCSB/AlphaFold HTTPS endpoint.")
     try:
-        with urlopen(Request(url, headers={"User-Agent": "DTI-Predictor/1.0"}), timeout=12) as response:
+        with urlopen(Request(url, headers={"User-Agent": "DTI-Predictor/1.0"}), timeout=timeout) as response:
             content = response.read(10 * 1024 * 1024 + 1)
     except HTTPError as error:
         if error.code in {404, 410}:
@@ -1078,16 +1078,27 @@ def _atomic_structure_cache(path, content):
 
 
 def find_protein_structure(protein_id, sequence, *, cache_dir=None,
-                            use_pdb=True, use_alphafold=True):
+                            use_pdb=True, use_alphafold=True, timeout=30.0, max_pdb_candidates=2):
     """Resolve a matching experimental PDB chain, then a predicted AlphaFold chain."""
     from urllib.parse import urlencode
+    import time
+
+    if not 1 <= max_pdb_candidates <= 4 or not 1 <= timeout <= 60:
+        raise ValueError("Use 1–4 PDB candidates and a 1–60 second lookup budget.")
+    deadline = time.monotonic() + timeout
+
+    def fetch(url):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise ValueError("Structure lookup timed out; retry with cached data or upload a PDB.")
+        return _structure_http_bytes(url, timeout=min(8, remaining))
 
     protein_id = str(protein_id).strip().upper()
     if not re.fullmatch(r"[A-Z0-9]{6,10}(?:-[0-9]+)?", protein_id) or protein_id in {"NAN", "NONE"}:
         raise ValueError("Automatic lookup needs a valid UniProt accession. Use a manual PDB for other IDs.")
     sequence = "".join(str(sequence).split()).upper().rstrip("*")
-    if not 10 <= len(sequence) <= 1024 or not set(sequence) <= set("ACDEFGHIKLMNPQRSTVWY"):
-        raise ValueError("Automatic lookup requires the selected node's valid source protein sequence.")
+    if not 10 <= len(sequence) <= 10000 or not set(sequence) <= set("ACDEFGHIKLMNPQRSTVWYXUO"):
+        raise ValueError("Automatic lookup requires a valid protein sequence of 10–10,000 residues.")
     if not use_pdb and not use_alphafold:
         raise ValueError("Enable at least one structure provider.")
     sequence_hash = hashlib.sha256(sequence.encode()).hexdigest()
@@ -1132,7 +1143,7 @@ def find_protein_structure(protein_id, sequence, *, cache_dir=None,
                 return validate(path.read_text(encoding="utf-8"), metadata)
             except (OSError, ValueError):
                 pass
-        content = _structure_http_bytes(url)
+        content = fetch(url)
         if not content:
             return None
         text = content.decode("utf-8", errors="replace")
@@ -1159,15 +1170,15 @@ def find_protein_structure(protein_id, sequence, *, cache_dir=None,
                     "operator": "exact_match", "value": "UniProt"}},
             ]},
             "return_type": "entry", "request_options": {
-                "paginate": {"start": 0, "rows": 4}, "results_content_type": ["experimental"]},
+                "paginate": {"start": 0, "rows": max_pdb_candidates}, "results_content_type": ["experimental"]},
         }
         try:
-            content = _structure_http_bytes("https://search.rcsb.org/rcsbsearch/v2/query?" + urlencode({"json": json.dumps(query)}))
+            content = fetch("https://search.rcsb.org/rcsbsearch/v2/query?" + urlencode({"json": json.dumps(query)}))
             response = json.loads(content) if content else {}
             if not isinstance(response, dict):
                 raise ValueError("Unexpected PDB search response.")
             hits = response.get("result_set", [])
-            for hit in hits[:4]:
+            for hit in hits[:max_pdb_candidates]:
                 if not isinstance(hit, dict):
                     continue
                 pdb_id = str(hit.get("identifier", "")).upper()
@@ -1187,11 +1198,11 @@ def find_protein_structure(protein_id, sequence, *, cache_dir=None,
             problems.append(f"PDB search: {error}")
     if use_alphafold:
         try:
-            content = _structure_http_bytes(f"https://alphafold.ebi.ac.uk/api/prediction/{protein_id}")
+            content = fetch(f"https://alphafold.ebi.ac.uk/api/prediction/{protein_id}")
             models = json.loads(content) if content else []
             if not isinstance(models, list):
                 raise ValueError("Unexpected AlphaFold search response.")
-            for model in models[:3]:
+            for model in models[:1]:
                 if not isinstance(model, dict):
                     continue
                 url = model.get("pdbUrl")

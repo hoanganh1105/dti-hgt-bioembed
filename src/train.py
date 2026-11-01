@@ -10,7 +10,16 @@ import torch.nn as nn
 from sklearn.metrics import average_precision_score, roc_auc_score
 from torch_geometric.data import HeteroData
 
+import sys
+from pathlib import Path
+
+# Allow both `python src/train.py` and `python -m src.train` from the repo root.
+_SRC_DIR = str(Path(__file__).resolve().parent)
+if _SRC_DIR not in sys.path:
+    sys.path.insert(0, _SRC_DIR)
+
 from graph_builder import EdgeType, build_message_passing_graph, mask_supervised_dti_edges
+from data.sampling import BalancedSamplingConfig, TrainEdgeBalancer
 from models import (
     HeteroGraphTransformer,
     PairMLPBaseline,
@@ -20,6 +29,7 @@ from models import (
 MODEL_CHOICES_BY_GRAPH = {
     "v1": ("mlp", "hgt"),
     "v2": ("relational_mlp", "hgt"),
+    "v3": ("relational_mlp", "hgt"),  # v3 graph = v2-style aux relations (DDI/PPI/GDA)
 }
 MODEL_CHOICES = ("hgt", "relational_mlp", "mlp")
 
@@ -465,10 +475,16 @@ def train_one(
     train_ratio: float = 0.70,
     val_ratio: float = 0.15,
     seed: int = 42,
+    imbalance: str = "pos_weight",  # "none" (arm A), "pos_weight" (B), "balanced" (C)
     patience: int = 15,
     log_every: int = 5,
     checkpoint_path: str = "src/data/raw/best_model.pt",
+    save_checkpoint: bool = True,
 ):
+    if imbalance not in ("none", "pos_weight", "balanced"):
+        raise ValueError(
+            f"Unknown imbalance={imbalance!r}; expected 'none', 'pos_weight' or 'balanced'."
+        )
     set_seed(seed)
 
     device = torch.device(
@@ -533,18 +549,39 @@ def train_one(
     else:
         raise ValueError(f"Unknown model_kind={model_kind}")
 
+    full_train_edges, full_train_labels = make_supervised_edges(
+        train_pos,
+        train_neg,
+    )
+
     n_pos = train_pos.size(1)
     n_neg = train_neg.size(1)
 
-    pos_weight = torch.tensor(
-        [n_neg / max(n_pos, 1)],
-        dtype=torch.float32,
-        device=device,
-    )
-
-    criterion = nn.BCEWithLogitsLoss(
-        pos_weight=pos_weight,
-    )
+    balancer = None
+    if imbalance == "balanced":
+        # Branch C: 50/50 resampled epochs of the FULL train set, drawn
+        # with replacement, re-drawn every epoch (train-only, seed=seed).
+        # No pos_weight here: double correction is forbidden (doc rule #4).
+        balancer = TrainEdgeBalancer(
+            full_train_labels,
+            BalancedSamplingConfig(seed=seed),
+        )
+        criterion = nn.BCEWithLogitsLoss()
+        pos_weight = None
+    elif imbalance == "pos_weight":
+        # Branch B: cost-sensitive with pos_weight computed from train only.
+        pos_weight = torch.tensor(
+            [n_neg / max(n_pos, 1)],
+            dtype=torch.float32,
+            device=device,
+        )
+        criterion = nn.BCEWithLogitsLoss(
+            pos_weight=pos_weight,
+        )
+    else:
+        # Branch A: no correction (baseline).
+        pos_weight = None
+        criterion = nn.BCEWithLogitsLoss()
 
     optimizer = torch.optim.AdamW(
         model.parameters(),
@@ -564,21 +601,36 @@ def train_one(
     )
 
     print(
-        f"Split={split_mode} | Model={model_kind} | "
+        f"Split={split_mode} | Model={model_kind} | Imbalance={imbalance} | "
         f"train pos={n_pos:,}, neg={n_neg:,} | "
         f"val pos={val_pos.size(1):,}, neg={val_neg.size(1):,} | "
         f"test pos={test_pos.size(1):,}, neg={test_neg.size(1):,} | "
-        f"pos_weight={pos_weight.item():.3f}"
+        f"pos_weight={'N/A' if pos_weight is None else f'{pos_weight.item():.3f}'}"
     )
+
+    epoch_counter = 0  # balancer epoch index; 0-based per sampling.py contract
 
     for epoch in range(1, epochs + 1):
         model.train()
         optimizer.zero_grad(set_to_none=True)
 
-        epoch_pos, epoch_neg = sample_train_supervision(
-            train_pos, train_neg, sup_ratio, seed, epoch,
-        )
-        train_edges, train_labels = make_supervised_edges(epoch_pos, epoch_neg)
+        if imbalance == "balanced":
+            # Branch C: full-train balanced draw replaces the sup_ratio
+            # supervision subsampling. mask_supervised_dti_edges stays in sync
+            # with the positives actually labeled this epoch.
+            train_edges, train_labels = balancer.resample(
+                full_train_edges,
+                full_train_labels,
+                epoch_counter,
+            )
+            epoch_pos = train_edges[:, train_labels == 1]
+            epoch_neg = train_edges[:, train_labels == 0]
+            epoch_counter += 1
+        else:
+            epoch_pos, epoch_neg = sample_train_supervision(
+                train_pos, train_neg, sup_ratio, seed, epoch,
+            )
+            train_edges, train_labels = make_supervised_edges(epoch_pos, epoch_neg)
         epoch_mp = (
             mask_supervised_dti_edges(
                 mp_edge_index_dict, epoch_pos, data["protein"].num_nodes,
@@ -691,6 +743,7 @@ def train_one(
     return {
         "model": model_kind,
         "split": split_mode,
+        "imbalance": imbalance,
         "hidden": hidden_channels,
         "heads": num_heads,
         "layers": num_layers,
@@ -727,7 +780,8 @@ def run_sweep(
 
     if graph_version not in MODEL_CHOICES_BY_GRAPH:
         raise ValueError(
-            f"Unknown graph_version={graph_version!r}; expected 'v1' or 'v2'."
+            f"Unknown graph_version={graph_version!r}; expected one of "
+            f"{sorted(MODEL_CHOICES_BY_GRAPH)}."
         )
 
     # Experimental design:
@@ -764,6 +818,7 @@ def run_sweep(
     print(f"Models   : {model_kinds}")
     print(f"Splits   : {split_modes}")
     print(f"Decoders : {decoders}")
+    print(f"Imbalance: {args.imbalance}")
     print(f"Total    : {total_runs} runs")
     print(f"Output   : {checkpoint_dir}/")
     print("=" * 80)
@@ -779,13 +834,15 @@ def run_sweep(
                     f"Graph={graph_version} | "
                     f"Model={model_kind} | "
                     f"Split={split_mode} | "
-                    f"Decoder={decoder_type}"
+                    f"Decoder={decoder_type} | "
+                    f"Imb={args.imbalance}"
                 )
                 print("=" * 80)
 
+                suffix = "" if args.imbalance in ("pos_weight", "none") else f"_{args.imbalance}"
                 checkpoint = os.path.join(
                     checkpoint_dir,
-                    f"best_{model_kind}_{split_mode}_{decoder_type}.pt",
+                    f"best_{model_kind}_{split_mode}_{decoder_type}{suffix}.pt",
                 )
 
                 train_one(
@@ -798,9 +855,11 @@ def run_sweep(
                     train_ratio=args.train_ratio,
                     val_ratio=args.val_ratio,
                     seed=args.seed,
+                    imbalance=args.imbalance,
                     patience=args.patience,
                     log_every=args.log_every,
                     checkpoint_path=checkpoint,
+                    save_checkpoint=not args.no_checkpoint,
                     **cfg,
                 )
 
@@ -819,9 +878,20 @@ def parse_args() -> argparse.Namespace:
 
     parser.add_argument(
         "--graph",
-        choices=("v1", "v2"),
-        default="v1",
+        choices=("v1", "v2", "v3"),
+        default="v3",
         help="Graph dataset version.",
+    )
+    parser.add_argument(
+        "--imbalance",
+        choices=("none", "pos_weight", "balanced"),
+        default="pos_weight",
+        help=(
+            "Train-only class-imbalance arm. none = no correction "
+            "(baseline arm A); pos_weight = cost-sensitive "
+            "(arm B, loss weighted inv-pos-frequency); balanced = 50/50 "
+            "resampled epochs of the full train set (arm C, no pos_weight)."
+        ),
     )
     parser.add_argument(
         "--model",
@@ -857,6 +927,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--patience", type=int, default=15)
     parser.add_argument("--log-every", type=int, default=5)
+    parser.add_argument("--no-checkpoint", action="store_true", help="Do not save model checkpoints (metrics-only runs for multi-seed)")
 
     return parser.parse_args()
 
@@ -934,9 +1005,10 @@ def main() -> None:
         exist_ok=True,
     )
 
+    suffix = "" if args.imbalance in ("pos_weight", "none") else f"_{args.imbalance}"
     checkpoint = os.path.join(
         checkpoint_dir,
-        f"best_{args.model}_{args.split}_{args.decoder}.pt",
+        f"best_{args.model}_{args.split}_{args.decoder}{suffix}.pt",
     )
 
     train_one(
@@ -949,6 +1021,7 @@ def main() -> None:
         train_ratio=args.train_ratio,
         val_ratio=args.val_ratio,
         seed=args.seed,
+        imbalance=args.imbalance,
         patience=args.patience,
         log_every=args.log_every,
         checkpoint_path=checkpoint,

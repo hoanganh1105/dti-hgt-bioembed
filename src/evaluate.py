@@ -11,12 +11,19 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 from torch_geometric.data import HeteroData
 
 from graph_builder import build_message_passing_graph
+from data.sampling import BalancedSamplingConfig, TrainEdgeBalancer
 from models import (
     HeteroGraphTransformer,
     PairMLPBaseline,
     RelationalMLPBaseline,
 )
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 from train import (
+    TRAIN_CONFIG,
+    build_split,
+    make_supervised_edges,
+)
     TRAIN_CONFIG,
     build_split,
     make_supervised_edges,
@@ -38,10 +45,12 @@ SPLIT_CHOICES = (
 GRAPH_CHOICES = (
     "v1",
     "v2",
+    "v3",
 )
 MODEL_CHOICES_BY_GRAPH = {
     "v1": ("mlp", "hgt"),
     "v2": ("relational_mlp", "hgt"),
+    "v3": ("relational_mlp", "hgt"),
 }
 def load_graph(graph_path: str) -> HeteroData:
     """Load the persisted PyG HeteroData graph and validate required fields."""

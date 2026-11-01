@@ -21,9 +21,9 @@ def build_message_passing_graph(
     persisted graph (DDI, PPI, GDA and their reverse relation where available).
     These relations provide structural context for inductive node representation.
     """
-    if graph_version not in {"v1", "v2"}:
+    if graph_version not in {"v1", "v2", "v3"}:
         raise ValueError(
-            f"Unknown graph_version={graph_version!r}; expected 'v1' or 'v2'."
+            f"Unknown graph_version={graph_version!r}; expected 'v1', 'v2' or 'v3'."
         )
 
     if train_pos_dti.dim() != 2 or train_pos_dti.size(0) != 2:
@@ -37,7 +37,8 @@ def build_message_passing_graph(
         ),
     }
 
-    if graph_version == "v2":
+    # v3 = v2-style message passing on the rebuilt bioembed graph (all aux relations).
+    if graph_version in {"v2", "v3"}:
         aux_relations = (
             ("drug", "interacts", "drug"),
             ("protein", "interacts", "protein"),

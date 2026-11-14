@@ -43,7 +43,15 @@ from utils.xai import (  # noqa: E402
     render_protein_drug_3d,
 )
 from utils.graph_viz import plot_graph_overview_3d, plot_node_subgraph_3d  # noqa: E402
-from utils.molecular_sources import resolve_drug_smiles, resolve_protein_sequence, protein_accession
+from utils.molecular_sources import (  # noqa: E402
+    load_name_index,
+    protein_accession,
+    resolve_drug_smiles,
+    resolve_protein_sequence,
+    search_drugs,
+    search_local_names,
+    search_proteins,
+)
 
 
 DATA_PATH = Path(os.environ.get("DTI_DATA_PATH", ROOT / "data/processed/real_hetero_data.pt"))
@@ -118,7 +126,10 @@ def _mapping_for(node_type: str):
 def _resolve_index(raw_id, node_type: str) -> int:
     text = str(raw_id or "").strip()
     if not text:
-        raise ValueError(f"Enter a {node_type} identifier.")
+        raise ValueError(
+            f"Choose a {node_type} first: search by name above, or paste "
+            f"{'a PubChem CID' if node_type == 'drug' else 'a UniProt accession'}."
+        )
     mapping = _mapping_for(node_type)
     if text in mapping:
         return int(mapping[text])
@@ -130,7 +141,10 @@ def _resolve_index(raw_id, node_type: str) -> int:
         matches = []
     if len(matches) == 1:
         return matches[0]
-    raise ValueError(f"Unknown {node_type} identifier: {text}.")
+    raise ValueError(
+        f"{text} is not one of the {len(mapping)} {node_type}s in the training graph, "
+        "so it cannot be predicted or explained. 3D preview still works for it."
+    )
 
 
 def _external_id(node_type: str, node_idx: int) -> str:
@@ -150,40 +164,129 @@ N_DRUGS = INFERENCE_DATA["drug"].num_nodes
 N_PROTEINS = INFERENCE_DATA["protein"].num_nodes
 
 
-def load_model_metrics():
-    """Show test metrics only when their report records this exact checkpoint."""
-    path = Path(os.environ.get(
-        "DTI_METRICS_PATH", ROOT / "experiments/baselines/metrics_protocol_v3.json"
-    ))
-    if not path.is_file():
-        return {}, "No protocol-v3 evaluation report is available."
-    checkpoint_hash = hashlib.sha256(CHECKPOINT_PATH.read_bytes()).hexdigest()
+CHECKPOINT_SHA256 = hashlib.sha256(CHECKPOINT_PATH.read_bytes()).hexdigest()
+
+
+def _protocol_v3_metrics(path, checkpoint_hash):
     with path.open(encoding="utf-8") as stream:
         report = json.load(stream)
-    matching = []
     for seed, result in report.get("runs", {}).get("S2", {}).get("HGT", {}).items():
         if result.get("meta", {}).get("checkpoint_sha256") == checkpoint_hash:
-            matching.append((seed, result.get("test", {})))
-    if not matching:
-        return {}, (
-            "Metrics hidden: this checkpoint has no matching hash in the "
-            "protocol-v3 report."
-        )
-    seed, metrics = matching[0]
-    return {
-        "S2 · AUROC": metrics.get("auroc"),
-        "S2 · AUPRC": metrics.get("auprc"),
-        "S2 · F1 (validation threshold)": metrics.get("f1_at_val_thr"),
-    }, f"Drug cold-start test · seed {seed} · exact checkpoint match · {path.name}"
+            metrics = result.get("test", {})
+            return {
+                "S2 · AUROC": metrics.get("auroc"),
+                "S2 · AUPRC": metrics.get("auprc"),
+                "S2 · F1 (validation threshold)": metrics.get("f1_at_val_thr"),
+            }, f"Drug cold-start test · seed {seed} · exact checkpoint match · {path.name}"
+    return {}, ""
+
+
+# Each scenario is evaluated from its own trained checkpoint; the app itself only
+# loads one of them for prediction. Reports are trusted only when their recorded
+# SHA-256 still matches the checkpoint file they name.
+SCENARIO_REPORTS = (
+    ("Warm-start", "app_random_bilinear_test_metrics.json"),
+    ("Drug Cold-start", "app_cold_drug_bilinear_test_metrics.json"),
+    ("Target Cold-start", "app_cold_protein_bilinear_test_metrics.json"),
+)
+
+
+def _verified_report(path):
+    """Return a report only when it names a checkpoint whose bytes still hash to it."""
+    with path.open(encoding="utf-8") as stream:
+        report = json.load(stream)
+    recorded = report.get("checkpoint_sha256")
+    # Reports may be written on Windows; accept either separator.
+    relative = str(report.get("checkpoint", "")).replace("\\", "/")
+    if not relative or Path(relative).is_absolute() or ".." in Path(relative).parts:
+        return None
+    checkpoint = ROOT.joinpath(*Path(relative).parts)
+    if not isinstance(recorded, str) or not checkpoint.is_file():
+        return None
+    if hashlib.sha256(checkpoint.read_bytes()).hexdigest() != recorded:
+        return None
+    return report
+
+
+def load_scenario_metrics():
+    """Collect ROC-AUC and PR-AUC per evaluation scenario, verified per checkpoint."""
+    cards, sources, missing = [], [], []
+    for label, filename in SCENARIO_REPORTS:
+        path = Path(ROOT / "data/processed" / filename)
+        report = None
+        if path.is_file():
+            try:
+                report = _verified_report(path)
+            except (ValueError, KeyError, TypeError, OSError):
+                report = None
+        if report is None:
+            missing.append(label)
+            cards.extend([(f"ROC-AUC ({label})", None, False), (f"PR-AUC ({label})", None, False)])
+            continue
+        metrics = report.get("all_test_at_validation_threshold") or report.get("all_test_at_0_5") or {}
+        loaded = report.get("checkpoint_sha256") == CHECKPOINT_SHA256
+        cards.append((f"ROC-AUC ({label})", metrics.get("auroc"), loaded))
+        cards.append((f"PR-AUC ({label})", metrics.get("auprc_average_precision"), loaded))
+        sources.append(f"{label}: {metrics.get('n', '?')} held-out pairs "
+                       f"({metrics.get('positive', '?')} positive) · {Path(report['checkpoint']).name}")
+    note = "Held-out test results, each from its own checkpoint (SHA-256 verified). " + " · ".join(sources)
+    if missing:
+        note += (f"\n\nNo verified report for: {', '.join(missing)}. "
+                 "Those cards stay blank rather than showing unverified numbers.")
+    note += (" The scenario whose checkpoint this app loads for prediction is marked \"loaded\"; "
+             "the others describe sibling checkpoints, each trained and tested on its own split.")
+    return cards, note
+
+
+def load_model_metrics():
+    """Show test metrics only when their report records this exact checkpoint."""
+    path = Path(os.environ.get("DTI_METRICS_PATH", ROOT / "experiments/baselines/metrics_protocol_v3.json"))
+    if path.is_file():
+        try:
+            metrics, source = _protocol_v3_metrics(path, CHECKPOINT_SHA256)
+            if metrics:
+                return [(name, value, True) for name, value in metrics.items()], source
+        except (ValueError, KeyError, TypeError, AttributeError):
+            pass
+    return load_scenario_metrics()
 
 
 MODEL_METRICS, MODEL_METRICS_SOURCE = load_model_metrics()
+
+
+def load_decision_threshold():
+    """Prefer the validation-selected threshold recorded for this exact checkpoint."""
+    if "DTI_DECISION_THRESHOLD" in os.environ or (isinstance(CHECKPOINT_PACKAGE, dict)
+                                                  and "threshold" in CHECKPOINT_PACKAGE):
+        return DECISION_THRESHOLD, "checkpoint/environment setting"
+    for _, filename in SCENARIO_REPORTS:
+        path = Path(ROOT / "data/processed" / filename)
+        if not path.is_file():
+            continue
+        try:
+            report = _verified_report(path)
+            if report is None or report.get("checkpoint_sha256") != CHECKPOINT_SHA256:
+                continue
+            value = float(report["threshold_selected_on_validation"])
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+        if 0 < value < 1:
+            return value, f"selected on validation · {path.name}"
+    return DECISION_THRESHOLD, "default 0.5 (no verified report for this checkpoint)"
+
+
+DECISION_THRESHOLD, DECISION_THRESHOLD_SOURCE = load_decision_threshold()
 CUSTOM_CSS = """
 .gradio-container { font-family: 'Inter', 'Segoe UI', sans-serif !important; }
 .metric-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
 .metric-card { background:#F8F9FA; border-radius:12px; padding:14px; text-align:center; border:1px solid #E9ECEF; }
 .metric-value { font-size:22px; font-weight:700; color:#6C5CE7; }
 .metric-label { font-size:12px; color:#636E72; margin-top:4px; }
+.metric-card.is-loaded { border-color:#6C5CE7; box-shadow:0 0 0 1px #6C5CE7 inset; }
+.metric-badge { display:inline-block; margin-top:6px; padding:1px 8px; border-radius:999px;
+                font-size:10px; font-weight:600; letter-spacing:.04em; text-transform:uppercase;
+                background:#6C5CE7; color:#fff; }
+.metric-card.is-missing .metric-value { color:#B2BEC3; }
 .result-card { padding:16px; border-radius:12px; color:white; background:linear-gradient(135deg,#6C5CE7,#A29BFE); }
 .result-error { background:#FFEAA7; color:#2D3436; }
 """
@@ -191,11 +294,13 @@ CUSTOM_CSS = """
 
 def metric_card_html() -> str:
     cards = []
-    for name, value in MODEL_METRICS.items():
-        display = f"{value:.3f}" if isinstance(value, (float, int)) else "—"
+    for name, value, loaded in MODEL_METRICS:
+        known = isinstance(value, (float, int)) and not isinstance(value, bool)
+        classes = "metric-card" + (" is-loaded" if loaded and known else "" if known else " is-missing")
+        badge = '<div class="metric-badge">loaded</div>' if loaded and known else ""
         cards.append(
-            f'<div class="metric-card"><div class="metric-value">{display}</div>'
-            f'<div class="metric-label">{html.escape(name)}</div></div>'
+            f'<div class="{classes}"><div class="metric-value">{f"{value:.3f}" if known else "—"}</div>'
+            f'<div class="metric-label">{html.escape(name)}</div>{badge}</div>'
         )
     if not cards:
         return f"<p>{html.escape(MODEL_METRICS_SOURCE)}</p>"
@@ -227,11 +332,17 @@ def predict(drug_id, protein_id):
                 predicted_protein_idx=protein_idx, predicted_attn=attention,
             )
         label = "Above checkpoint threshold" if result["prob"] >= DECISION_THRESHOLD else "Below checkpoint threshold"
+        drug_external = _external_id("drug", drug_idx)
+        protein_external = _external_id("protein", protein_idx)
+        drug_name = display_name(drug_external, "drug")
+        protein_name = display_name(protein_external, "protein")
+        drug_label = f"{drug_name} ({drug_external})" if drug_name else f"Drug ID {drug_external}"
+        protein_label = f"{protein_name} ({protein_external})" if protein_name else f"Protein ID {protein_external}"
         body = (
             f"<div class='result-card'><h3>{label}</h3>"
-            f"<p>Model probability: <b>{result['prob']:.4f}</b> · decision threshold: {DECISION_THRESHOLD:.3f} · logit: {result['logit']:.4f}</p>"
-            f"<p>Drug ID {html.escape(_external_id('drug', drug_idx))} · "
-            f"Protein ID {html.escape(_external_id('protein', protein_idx))}</p>"
+            f"<p>Model probability: <b>{result['prob']:.4f}</b> · decision threshold: {DECISION_THRESHOLD:.4f} "
+            f"({html.escape(DECISION_THRESHOLD_SOURCE)}) · logit: {result['logit']:.4f}</p>"
+            f"<p>{html.escape(drug_label)} · {html.escape(protein_label)}</p>"
             f"<p>Mean last-layer attention: <b>{attention:.5f}</b></p><p>{note}</p>"
             "<small>Attention is a model-internal heuristic, not causal or biological evidence. "
             "The probability is the checkpoint output and may require calibration.</small></div>"
@@ -370,6 +481,11 @@ def _structure_source_note(state):
     source = f"**Structure:** {state['source']}"
     if "coverage" in state:
         source += f" · **Source sequence coverage:** {state['coverage']:.1%} · **Chain:** `{state['chain'] or '(blank)'}`"
+    coverage = state.get("coverage")
+    if isinstance(coverage, float) and coverage < 0.5:
+        source += ("\n\n⚠️ This entry covers only part of the source sequence — it is a fragment, "
+                   "not the whole protein. Search again to retry a full-length AlphaFold model, "
+                   "or upload a matching PDB.")
     if state.get("predicted"):
         source += "\n\nAlphaFold predicted structure; not an experimentally measured complex or a predicted ligand binding pose."
     elif state.get("provider"):
@@ -389,6 +505,125 @@ def _ligand_options(structure):
 
 _PREVIEW_STRUCTURE_FAILURES = {}
 MOLECULAR_METADATA_CACHE = ROOT / "data/raw/molecular_metadata"
+
+
+NAME_INDEX_PATH = Path(os.environ.get("DTI_NAME_INDEX", ROOT / "data/processed/entity_names.json"))
+NAME_INDEX = load_name_index(NAME_INDEX_PATH)
+NAME_INDEX_SIZE = {entity: len(NAME_INDEX.get(entity) or {}) for entity in ("drug", "protein")}
+
+
+def _in_graph(identity, entity) -> bool:
+    try:
+        _resolve_index(identity, entity)
+        return True
+    except ValueError:
+        return False
+
+
+def display_name(identity, entity) -> str:
+    """Return the offline display name for an ID, or an empty string."""
+    text = str(identity or "").strip()
+    if not text:
+        return ""
+    entry = (NAME_INDEX.get(entity) or {}).get(text.split(".")[0] if entity == "drug" else text.upper())
+    return str(entry.get("name", "")) if isinstance(entry, dict) else ""
+
+
+def _selection_note(identity, entity) -> str:
+    """Describe a chosen identifier: its name and whether prediction is possible."""
+    text = str(identity or "").strip()
+    if not text:
+        return ""
+    name = display_name(text, entity)
+    label = f"**{html.escape(name)}** (`{html.escape(text)}`)" if name else f"`{html.escape(text)}`"
+    if _in_graph(text, entity):
+        return f"✅ {label} — in the prediction graph: prediction, Integrated Gradients and 3D are available."
+    return f"ℹ️ {label} — outside the training graph: **3D preview only**, no prediction or IG."
+
+
+def _candidate_choices(entries, entity):
+    """Build dropdown labels, listing graph-mapped entries first."""
+    choices = []
+    for entry in entries:
+        identity = entry["id"]
+        parts = [str(entry.get("name") or identity)]
+        if entry.get("genes"):
+            parts.append(str(entry["genes"]))
+        if entry.get("organism"):
+            parts.append(str(entry["organism"]))
+        parts.append(identity)
+        mapped = _in_graph(identity, entity)
+        parts.append("✅ in prediction graph" if mapped else "3D preview only")
+        choices.append((" · ".join(parts), identity))
+    choices.sort(key=lambda item: "✅" not in item[0])
+    return choices
+
+
+def find_drugs_by_name(name):
+    """List compound candidates by name or CID, offline index first."""
+    query = str(name or "").strip()
+    if not query:
+        return gr.update(choices=[], value=None), "Enter a drug name, brand name, or PubChem CID."
+    local = search_local_names(NAME_INDEX, query, "drug", limit=20)
+    problem = ""
+    try:
+        remote = search_drugs(query, cache_dir=MOLECULAR_METADATA_CACHE)
+    except (ValueError, OSError) as error:
+        remote, problem = [], str(error)
+    merged, seen = [], set()
+    for entry in local + remote:
+        if entry["id"] not in seen:
+            seen.add(entry["id"])
+            merged.append(entry)
+    choices = _candidate_choices(merged, "drug")
+    if choices:
+        note = f"{len(choices)} match(es). Choose one below; ✅ entries can be predicted and explained."
+        if problem:
+            note += f"\n\n_PubChem lookup unavailable, showing offline matches only: {html.escape(problem)}_"
+    elif problem:
+        note = (f"No offline match and PubChem is unavailable: {html.escape(problem)}\n\n"
+                "You can still paste a PubChem CID into **Selected drug** directly.")
+    else:
+        note = "No match. Try the generic name (e.g. *imatinib*), a brand name, or a PubChem CID."
+    return gr.update(choices=choices, value=None), note
+
+
+def find_proteins_by_name(name, organism):
+    """Show names, species and graph availability before choosing a target."""
+    query = str(name or "").strip()
+    if not query:
+        return gr.update(choices=[], value=None), "Enter a protein name or gene symbol."
+    local = search_local_names(NAME_INDEX, query, "protein", organism=organism, limit=20)
+    problem = ""
+    try:
+        remote = search_proteins(query, organism=organism, cache_dir=MOLECULAR_METADATA_CACHE)
+    except (ValueError, OSError) as error:
+        remote, problem = [], str(error)
+    merged, seen = [], set()
+    for entry in local + remote:
+        if entry["id"] not in seen:
+            seen.add(entry["id"])
+            merged.append(entry)
+    try:
+        # A typed accession is always offerable: its 3D preview needs no provider search.
+        accession = protein_accession(query)
+    except ValueError:
+        accession = ""
+    if accession and accession not in seen:
+        merged.append({"id": accession, "name": accession, "genes": "",
+                       "organism": "", "source": "Entered accession"})
+    choices = _candidate_choices(merged, "protein")
+    if choices:
+        note = ("Up to 20 matches. Choose the correct protein and species below; "
+                "✅ entries can be predicted and explained.")
+        if problem:
+            note += f"\n\n_UniProt lookup unavailable, showing offline matches only: {html.escape(problem)}_"
+    elif problem:
+        note = (f"No offline match and UniProt is unavailable: {html.escape(problem)}\n\n"
+                "You can still paste a UniProt accession into **Selected protein** directly.")
+    else:
+        note = "No matches. Try a protein name, gene symbol, or a different species filter."
+    return gr.update(choices=choices, value=None), note
 
 
 def _preview_identity(value, entity):
@@ -784,6 +1019,32 @@ def load_molecular_structure(pdb_id, pdb_file, cutoff, show_labels):
         raise gr.Error(str(error)) from error
 
 
+def _example_pairs(count=4):
+    """Offer ready-to-run pairs that exist in the reconstructed training context."""
+    drug_names = {int(index): str(key) for key, index in _mapping_for("drug").items()}
+    protein_names = {int(index): str(key) for key, index in _mapping_for("protein").items()}
+    edges = INFERENCE_DATA[DTI].edge_index
+    pairs, seen_drugs, seen_proteins = [], set(), set()
+    for position in range(edges.size(1)):
+        drug_idx, protein_idx = int(edges[0, position]), int(edges[1, position])
+        drug_id, protein_id = drug_names.get(drug_idx), protein_names.get(protein_idx)
+        # One example per protein keeps the list representative of the graph.
+        if not drug_id or not protein_id or drug_idx in seen_drugs or protein_idx in seen_proteins:
+            continue
+        try:
+            protein_accession(protein_id)
+        except ValueError:
+            continue
+        seen_drugs.add(drug_idx)
+        seen_proteins.add(protein_idx)
+        pairs.append([drug_id, protein_id])
+        if len(pairs) >= count:
+            break
+    return pairs
+
+
+EXAMPLE_PAIRS = _example_pairs()
+
 theme = gr.themes.Soft(primary_hue="violet", secondary_hue="teal", neutral_hue="gray")
 
 with gr.Blocks(title="DTI Predictor") as demo:
@@ -803,16 +1064,59 @@ with gr.Blocks(title="DTI Predictor") as demo:
             gr.Plot(plot_graph_overview_3d(INFERENCE_DATA, DTI_ATTENTION, max_drugs=15))
         with gr.Tab("Predict and explain"):
             gr.Markdown(
-                "The prediction uses the checkpoint's reconstructed training graph. "
-                "A candidate pair is not added to that graph when its score is computed. "
-                "3D previews also accept external molecules; prediction and IG require mapped graph identifiers."
+                f"The prediction uses the checkpoint's reconstructed training graph "
+                f"({N_DRUGS} drugs · {N_PROTEINS} proteins). A candidate pair is not added to that graph "
+                "when its score is computed. 3D previews also accept external molecules; "
+                "prediction and Integrated Gradients require identifiers that exist in the graph (marked ✅).\n\n"
+                + (f"_Offline name index: {NAME_INDEX_SIZE['drug']} drugs, {NAME_INDEX_SIZE['protein']} proteins. "
+                   "Search works without network access._"
+                   if any(NAME_INDEX_SIZE.values()) else
+                   "_No offline name index found; name search needs PubChem/UniProt. "
+                   "Build one once with `python -m utils.molecular_sources` from `src/`._")
             )
             structure_state = gr.State()
             residue_overlay_active = gr.State(False)
             with gr.Row():
                 with gr.Column(scale=1):
-                    drug_input = gr.Textbox(label="Drug identifier (PubChem CID or name)", placeholder="e.g. 444607")
-                    protein_input = gr.Textbox(label="Target identifier (UniProt)", placeholder="e.g. P00918")
+                    gr.Markdown(
+                        "### 1 · Choose a drug\n"
+                        "Search by name, or paste a PubChem CID. Press Enter to search."
+                    )
+                    with gr.Row():
+                        drug_name_input = gr.Textbox(
+                            label="Drug name or PubChem CID", scale=3,
+                            placeholder="e.g. aspirin, imatinib, Gleevec, or 176870",
+                        )
+                        drug_search_button = gr.Button("Search", scale=1, variant="secondary")
+                    drug_matches = gr.Dropdown(label="Matching compounds", choices=[], interactive=True)
+                    drug_search_note = gr.Markdown()
+                    drug_input = gr.Textbox(
+                        label="Selected drug ID", placeholder="Chosen above, or paste a PubChem CID",
+                    )
+                    drug_selection_note = gr.Markdown()
+                    gr.Markdown(
+                        "### 2 · Choose a target protein\n"
+                        "Search by protein name or gene symbol, or paste a UniProt accession."
+                    )
+                    with gr.Row():
+                        protein_name_input = gr.Textbox(
+                            label="Protein name or gene symbol", scale=3,
+                            placeholder="e.g. EGFR, carbonic anhydrase 2",
+                        )
+                        protein_search_button = gr.Button("Search", scale=1, variant="secondary")
+                    species_input = gr.Textbox(label="Species (optional)", placeholder="e.g. Homo sapiens")
+                    protein_matches = gr.Dropdown(label="Matching proteins", choices=[], interactive=True)
+                    protein_search_note = gr.Markdown()
+                    protein_input = gr.Textbox(
+                        label="Selected protein ID", placeholder="Chosen above, or paste a UniProt accession",
+                    )
+                    protein_selection_note = gr.Markdown()
+                    gr.Markdown("### 3 · Predict")
+                    gr.Examples(
+                        examples=EXAMPLE_PAIRS,
+                        inputs=[drug_input, protein_input],
+                        label="Example pairs from the training graph",
+                    )
                     predict_button = gr.Button("Predict interaction", variant="primary")
                     result_output = gr.HTML()
                     gr.Markdown("### 3D structure")
@@ -884,6 +1188,24 @@ with gr.Blocks(title="DTI Predictor") as demo:
                             drug_3d_note = gr.Markdown()
                             with gr.Accordion("Canonical atom scores", open=False):
                                 drug_3d_table = gr.Dataframe(headers=["Canonical atom index (0-based)", "Element", "IG projection"], datatype=["number", "str", "number"], interactive=False)
+            for trigger in (drug_search_button.click, drug_name_input.submit):
+                trigger(find_drugs_by_name, [drug_name_input], [drug_matches, drug_search_note],
+                        concurrency_limit=1, concurrency_id="molecular_preview")
+            for trigger in (protein_search_button.click, protein_name_input.submit, species_input.submit):
+                trigger(find_proteins_by_name, [protein_name_input, species_input],
+                        [protein_matches, protein_search_note],
+                        concurrency_limit=1, concurrency_id="molecular_preview")
+            drug_matches.input(lambda identity: identity or "", [drug_matches], [drug_input], queue=False)
+            protein_matches.input(lambda identity: identity or "", [protein_matches], [protein_input], queue=False)
+            drug_input.change(lambda identity: _selection_note(identity, "drug"),
+                              [drug_input], [drug_selection_note], queue=False)
+            protein_input.change(lambda identity: _selection_note(identity, "protein"),
+                                 [protein_input], [protein_selection_note], queue=False)
+            drug_name_input.input(lambda: (gr.update(choices=[], value=None), "Search again to update matches."),
+                                  outputs=[drug_matches, drug_search_note], queue=False)
+            for search_field in (protein_name_input, species_input):
+                search_field.input(lambda: (gr.update(choices=[], value=None), "Search again to update matches."),
+                                   outputs=[protein_matches, protein_search_note], queue=False)
             predict_button.click(predict, [drug_input, protein_input], [result_output, graph_output])
             drug_outputs = [drug_3d_viewer, drug_3d_note, drug_3d_table, drug_3d_smiles, drug_3d_state]
             drug_preview_event = drug_preview_button.click(show_drug_3d, [drug_input, protein_input, drug_3d_smiles], drug_outputs,
@@ -996,4 +1318,6 @@ with gr.Blocks(title="DTI Predictor") as demo:
 
 
 if __name__ == "__main__":
-    demo.launch(theme=theme, css=CUSTOM_CSS, share=True)
+    # A public share link exposes the local model and data; opt in explicitly.
+    demo.launch(theme=theme, css=CUSTOM_CSS,
+                share=os.environ.get("DTI_SHARE", "0").lower() in {"1", "true", "yes"})

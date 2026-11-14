@@ -1218,7 +1218,9 @@ def find_protein_structure(protein_id, sequence, *, cache_dir=None,
         except (OSError, ValueError, KeyError, TypeError) as error:
             problems.append(f"AlphaFold search: {error}")
     if partial is not None:
-        return finish(partial)
+        # A low-coverage fragment is worth showing once, but it must not be cached
+        # as this protein's answer: a later attempt may still reach AlphaFold.
+        return finish(partial) if partial["coverage"] >= 0.8 else partial
     detail = " ".join(problems[-2:]) if problems else "No matching coordinates were returned by PDB or AlphaFold."
     raise ValueError(f"No verified 3D structure found for {protein_id}. {detail} You can upload a matching PDB manually.")
 

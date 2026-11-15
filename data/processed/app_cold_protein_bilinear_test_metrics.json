@@ -1,0 +1,34 @@
+{
+  "checkpoint": "checkpoints\\best_hgt_cold_protein_bilinear.pt",
+  "checkpoint_sha256": "ff75eeb6294003f2b86bb3c8933add08fddbc86c9d5076273c30719fafd8d61c",
+  "scenario": "cold_protein",
+  "protocol": "utils.xai split_labeled_pairs/build_inference_context; cold_protein split reconstructed with seed=42, train_ratio=0.7, val_ratio=0.15; graph v1 training-positive DTI context; bilinear decoder",
+  "threshold_selected_on_validation": 0.9167490005493164,
+  "validation_f1_at_selected_threshold": 0.34148550724637683,
+  "all_test_at_0_5": {
+    "n": 4998,
+    "positive": 641,
+    "positive_fraction": 0.12825130052020808,
+    "auroc": 0.6789023133108019,
+    "auprc_average_precision": 0.31437728286306227,
+    "threshold": 0.5,
+    "f1": 0.25485436893203883,
+    "true_positive": 525,
+    "true_negative": 1403,
+    "false_positive": 2954,
+    "false_negative": 116
+  },
+  "all_test_at_validation_threshold": {
+    "n": 4998,
+    "positive": 641,
+    "positive_fraction": 0.12825130052020808,
+    "auroc": 0.6789023133108019,
+    "auprc_average_precision": 0.31437728286306227,
+    "threshold": 0.9167490005493164,
+    "f1": 0.3261802575107296,
+    "true_positive": 228,
+    "true_negative": 3828,
+    "false_positive": 529,
+    "false_negative": 413
+  }
+}

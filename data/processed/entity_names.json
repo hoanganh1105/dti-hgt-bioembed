@@ -1,0 +1,4725 @@
+{
+ "drug": {},
+ "protein": {
+  "O00214": {
+   "name": "Galectin-8",
+   "genes": "LGALS8",
+   "organism": "Homo sapiens"
+  },
+  "O00444": {
+   "name": "Serine/threonine-protein kinase PLK4",
+   "genes": "PLK4",
+   "organism": "Homo sapiens"
+  },
+  "O00506": {
+   "name": "Serine/threonine-protein kinase 25",
+   "genes": "STK25",
+   "organism": "Homo sapiens"
+  },
+  "O14640": {
+   "name": "Segment polarity protein dishevelled homolog DVL-1",
+   "genes": "DVL1",
+   "organism": "Homo sapiens"
+  },
+  "O14757": {
+   "name": "Serine/threonine-protein kinase Chk1",
+   "genes": "CHEK1",
+   "organism": "Homo sapiens"
+  },
+  "O15111": {
+   "name": "Inhibitor of nuclear factor kappa-B kinase subunit alpha",
+   "genes": "CHUK",
+   "organism": "Homo sapiens"
+  },
+  "O43172": {
+   "name": "U4/U6 small nuclear ribonucleoprotein Prp4",
+   "genes": "PRPF4",
+   "organism": "Homo sapiens"
+  },
+  "O43603": {
+   "name": "Galanin receptor type 2",
+   "genes": "GALR2",
+   "organism": "Homo sapiens"
+  },
+  "O15392": {
+   "name": "Baculoviral IAP repeat-containing protein 5",
+   "genes": "BIRC5",
+   "organism": "Homo sapiens"
+  },
+  "O43187": {
+   "name": "Interleukin-1 receptor-associated kinase-like 2",
+   "genes": "IRAK2",
+   "organism": "Homo sapiens"
+  },
+  "O43283": {
+   "name": "Mitogen-activated protein kinase kinase kinase 13",
+   "genes": "MAP3K13",
+   "organism": "Homo sapiens"
+  },
+  "O43353": {
+   "name": "Receptor-interacting serine/threonine-protein kinase 2",
+   "genes": "RIPK2",
+   "organism": "Homo sapiens"
+  },
+  "O43614": {
+   "name": "Orexin receptor type 2",
+   "genes": "HCRTR2",
+   "organism": "Homo sapiens"
+  },
+  "O43924": {
+   "name": "Retinal rod rhodopsin-sensitive cGMP 3',5'-cyclic phosphodiesterase subunit delta",
+   "genes": "PDE6D",
+   "organism": "Homo sapiens"
+  },
+  "O60760": {
+   "name": "Hematopoietic prostaglandin D synthase",
+   "genes": "HPGDS",
+   "organism": "Homo sapiens"
+  },
+  "O00222": {
+   "name": "Metabotropic glutamate receptor 8",
+   "genes": "GRM8",
+   "organism": "Homo sapiens"
+  },
+  "O00625": {
+   "name": "Pirin",
+   "genes": "PIR",
+   "organism": "Homo sapiens"
+  },
+  "O14842": {
+   "name": "Free fatty acid receptor 1",
+   "genes": "FFAR1",
+   "organism": "Homo sapiens"
+  },
+  "O43175": {
+   "name": "D-3-phosphoglycerate dehydrogenase",
+   "genes": "PHGDH",
+   "organism": "Homo sapiens"
+  },
+  "O43613": {
+   "name": "Orexin/Hypocretin receptor type 1",
+   "genes": "HCRTR1",
+   "organism": "Homo sapiens"
+  },
+  "O60341": {
+   "name": "Lysine-specific histone demethylase 1A",
+   "genes": "KDM1A",
+   "organism": "Homo sapiens"
+  },
+  "O60755": {
+   "name": "Galanin receptor type 3",
+   "genes": "GALR3",
+   "organism": "Homo sapiens"
+  },
+  "O14793": {
+   "name": "Growth/differentiation factor 8",
+   "genes": "MSTN",
+   "organism": "Homo sapiens"
+  },
+  "O14965": {
+   "name": "Aurora kinase A",
+   "genes": "AURKA",
+   "organism": "Homo sapiens"
+  },
+  "O15264": {
+   "name": "Mitogen-activated protein kinase 13",
+   "genes": "MAPK13",
+   "organism": "Homo sapiens"
+  },
+  "O43318": {
+   "name": "Mitogen-activated protein kinase kinase kinase 7",
+   "genes": "MAP3K7",
+   "organism": "Homo sapiens"
+  },
+  "O60285": {
+   "name": "NUAK family SNF1-like kinase 1",
+   "genes": "NUAK1",
+   "organism": "Homo sapiens"
+  },
+  "O00238": {
+   "name": "Bone morphogenetic protein receptor type-1B",
+   "genes": "BMPR1B",
+   "organism": "Homo sapiens"
+  },
+  "O00257": {
+   "name": "E3 SUMO-protein ligase CBX4",
+   "genes": "CBX4",
+   "organism": "Homo sapiens"
+  },
+  "O14730": {
+   "name": "Serine/threonine-protein kinase RIO3",
+   "genes": "RIOK3",
+   "organism": "Homo sapiens"
+  },
+  "O15146": {
+   "name": "Muscle, skeletal receptor tyrosine-protein kinase",
+   "genes": "MUSK",
+   "organism": "Homo sapiens"
+  },
+  "O15379": {
+   "name": "Histone deacetylase 3",
+   "genes": "HDAC3",
+   "organism": "Homo sapiens"
+  },
+  "O43293": {
+   "name": "Death-associated protein kinase 3",
+   "genes": "DAPK3",
+   "organism": "Homo sapiens"
+  },
+  "O14920": {
+   "name": "Inhibitor of nuclear factor kappa-B kinase subunit beta",
+   "genes": "IKBKB",
+   "organism": "Homo sapiens"
+  },
+  "O14936": {
+   "name": "Peripheral plasma membrane protein CASK",
+   "genes": "CASK",
+   "organism": "Homo sapiens"
+  },
+  "O15530": {
+   "name": "3-phosphoinositide-dependent protein kinase 1",
+   "genes": "PDPK1",
+   "organism": "Homo sapiens"
+  },
+  "O43570": {
+   "name": "Carbonic anhydrase 12",
+   "genes": "CA12",
+   "organism": "Homo sapiens"
+  },
+  "O60331": {
+   "name": "Phosphatidylinositol 4-phosphate 5-kinase type-1 gamma",
+   "genes": "PIP5K1C",
+   "organism": "Homo sapiens"
+  },
+  "O14733": {
+   "name": "Dual specificity mitogen-activated protein kinase kinase 7",
+   "genes": "MAP2K7",
+   "organism": "Homo sapiens"
+  },
+  "O00255": {
+   "name": "Menin",
+   "genes": "MEN1",
+   "organism": "Homo sapiens"
+  },
+  "O60671": {
+   "name": "Cell cycle checkpoint protein RAD1",
+   "genes": "RAD1",
+   "organism": "Homo sapiens"
+  },
+  "O00182": {
+   "name": "Galectin-9",
+   "genes": "LGALS9",
+   "organism": "Homo sapiens"
+  },
+  "O15075": {
+   "name": "Serine/threonine-protein kinase DCLK1",
+   "genes": "DCLK1",
+   "organism": "Homo sapiens"
+  },
+  "O15197": {
+   "name": "Ephrin type-B receptor 6",
+   "genes": "EPHB6",
+   "organism": "Homo sapiens"
+  },
+  "O08790": {
+   "name": "Formyl peptide receptor-related sequence 1",
+   "genes": "Fpr-s1",
+   "organism": "Mus musculus"
+  },
+  "O35820": {
+   "name": "5-hydroxymethyl-dUMP N-hydrolase",
+   "genes": "Dnph1",
+   "organism": "Rattus norvegicus"
+  },
+  "O35433": {
+   "name": "Transient receptor potential cation channel subfamily V member 1",
+   "genes": "Trpv1",
+   "organism": "Rattus norvegicus"
+  },
+  "A3RGC1": {
+   "name": "Vitamin D3 receptor",
+   "genes": "VDR",
+   "organism": "Sus scrofa"
+  },
+  "O66809": {
+   "name": "Cell division protein FtsZ",
+   "genes": "ftsZ",
+   "organism": "Aquifex aeolicus (strain VF5)"
+  },
+  "O42275": {
+   "name": "Acetylcholinesterase",
+   "genes": "ache",
+   "organism": "Electrophorus electricus"
+  },
+  "O76074": {
+   "name": "cGMP-specific 3',5'-cyclic phosphodiesterase",
+   "genes": "PDE5A",
+   "organism": "Homo sapiens"
+  },
+  "O94768": {
+   "name": "Serine/threonine-protein kinase 17B",
+   "genes": "STK17B",
+   "organism": "Homo sapiens"
+  },
+  "P00338": {
+   "name": "L-lactate dehydrogenase A chain",
+   "genes": "LDHA",
+   "organism": "Homo sapiens"
+  },
+  "P00374": {
+   "name": "Dihydrofolate reductase",
+   "genes": "DHFR",
+   "organism": "Homo sapiens"
+  },
+  "O94804": {
+   "name": "Serine/threonine-protein kinase 10",
+   "genes": "STK10",
+   "organism": "Homo sapiens"
+  },
+  "O94806": {
+   "name": "Serine/threonine-protein kinase D3",
+   "genes": "PRKD3",
+   "organism": "Homo sapiens"
+  },
+  "O95503": {
+   "name": "Chromobox protein homolog 6",
+   "genes": "CBX6",
+   "organism": "Homo sapiens"
+  },
+  "O95931": {
+   "name": "Chromobox protein homolog 7",
+   "genes": "CBX7",
+   "organism": "Homo sapiens"
+  },
+  "O75716": {
+   "name": "Serine/threonine-protein kinase 16",
+   "genes": "STK16",
+   "organism": "Homo sapiens"
+  },
+  "O75914": {
+   "name": "Serine/threonine-protein kinase PAK 3",
+   "genes": "PAK3",
+   "organism": "Homo sapiens"
+  },
+  "P00742": {
+   "name": "Coagulation factor X",
+   "genes": "F10",
+   "organism": "Homo sapiens"
+  },
+  "P00746": {
+   "name": "Complement factor D",
+   "genes": "CFD",
+   "organism": "Homo sapiens"
+  },
+  "P00747": {
+   "name": "Plasminogen",
+   "genes": "PLG",
+   "organism": "Homo sapiens"
+  },
+  "P00918": {
+   "name": "Carbonic anhydrase 2",
+   "genes": "CA2",
+   "organism": "Homo sapiens"
+  },
+  "P01112": {
+   "name": "GTPase HRas",
+   "genes": "HRAS",
+   "organism": "Homo sapiens"
+  },
+  "O75582": {
+   "name": "Ribosomal protein S6 kinase alpha-5",
+   "genes": "RPS6KA5",
+   "organism": "Homo sapiens"
+  },
+  "O75936": {
+   "name": "Gamma-butyrobetaine dioxygenase",
+   "genes": "BBOX1",
+   "organism": "Homo sapiens"
+  },
+  "O95747": {
+   "name": "Serine/threonine-protein kinase OSR1",
+   "genes": "OXSR1",
+   "organism": "Homo sapiens"
+  },
+  "P00488": {
+   "name": "Coagulation factor XIII A chain",
+   "genes": "F13A1",
+   "organism": "Homo sapiens"
+  },
+  "P00491": {
+   "name": "Purine nucleoside phosphorylase",
+   "genes": "PNP",
+   "organism": "Homo sapiens"
+  },
+  "P00915": {
+   "name": "Carbonic anhydrase 1",
+   "genes": "CA1",
+   "organism": "Homo sapiens"
+  },
+  "P01008": {
+   "name": "Antithrombin-III",
+   "genes": "SERPINC1",
+   "organism": "Homo sapiens"
+  },
+  "O75530": {
+   "name": "Polycomb protein EED",
+   "genes": "EED",
+   "organism": "Homo sapiens"
+  },
+  "O75874": {
+   "name": "Isocitrate dehydrogenase [NADP] cytoplasmic",
+   "genes": "IDH1",
+   "organism": "Homo sapiens"
+  },
+  "O94925": {
+   "name": "Glutaminase kidney isoform, mitochondrial",
+   "genes": "GLS",
+   "organism": "Homo sapiens"
+  },
+  "O95372": {
+   "name": "Acyl-protein thioesterase 2",
+   "genes": "LYPLA2",
+   "organism": "Homo sapiens"
+  },
+  "P00734": {
+   "name": "Prothrombin",
+   "genes": "F2",
+   "organism": "Homo sapiens"
+  },
+  "P00797": {
+   "name": "Renin",
+   "genes": "REN",
+   "organism": "Homo sapiens"
+  },
+  "P01106": {
+   "name": "Myc proto-oncogene protein",
+   "genes": "MYC",
+   "organism": "Homo sapiens"
+  },
+  "O94921": {
+   "name": "Cyclin-dependent kinase 14",
+   "genes": "CDK14",
+   "organism": "Homo sapiens"
+  },
+  "O75460": {
+   "name": "Serine/threonine-protein kinase/endoribonuclease IRE1",
+   "genes": "ERN1",
+   "organism": "Homo sapiens"
+  },
+  "P00749": {
+   "name": "Urokinase-type plasminogen activator",
+   "genes": "PLAU",
+   "organism": "Homo sapiens"
+  },
+  "O75311": {
+   "name": "Glycine receptor subunit alpha-3",
+   "genes": "GLRA3",
+   "organism": "Homo sapiens"
+  },
+  "O96013": {
+   "name": "Serine/threonine-protein kinase PAK 4",
+   "genes": "PAK4",
+   "organism": "Homo sapiens"
+  },
+  "O96017": {
+   "name": "Serine/threonine-protein kinase Chk2",
+   "genes": "CHEK2",
+   "organism": "Homo sapiens"
+  },
+  "P00760": {
+   "name": "Serine protease 1",
+   "genes": "PRSS1",
+   "organism": "Bos taurus"
+  },
+  "P00176": {
+   "name": "Cytochrome P450 2B1",
+   "genes": "Cyp2b1",
+   "organism": "Rattus norvegicus"
+  },
+  "O88554": {
+   "name": "Poly [ADP-ribose] polymerase 2",
+   "genes": "Parp2",
+   "organism": "Mus musculus"
+  },
+  "P00917": {
+   "name": "Carbonic anhydrase 1",
+   "genes": "CA1",
+   "organism": "Equus caballus"
+  },
+  "O70212": {
+   "name": "5-hydroxytryptamine receptor 3A",
+   "genes": "HTR3A",
+   "organism": "Cavia porcellus"
+  },
+  "P00523": {
+   "name": "Proto-oncogene tyrosine-protein kinase Src",
+   "genes": "SRC",
+   "organism": "Gallus gallus"
+  },
+  "P00371": {
+   "name": "D-amino-acid oxidase",
+   "genes": "DAO",
+   "organism": "Sus scrofa"
+  },
+  "O67648": {
+   "name": "UDP-3-O-acyl-N-acetylglucosamine deacetylase",
+   "genes": "lpxC",
+   "organism": "Aquifex aeolicus (strain VF5)"
+  },
+  "O95665": {
+   "name": "Neurotensin receptor type 2",
+   "genes": "NTSR2",
+   "organism": "Homo sapiens"
+  },
+  "O74036": {
+   "name": "DNA repair and recombination protein RadA",
+   "genes": "radA",
+   "organism": "Pyrococcus furiosus (strain ATCC 43587 / DSM 3638 / JCM 8422 / Vc1)"
+  },
+  "P00378": {
+   "name": "Dihydrofolate reductase",
+   "genes": "DHFR",
+   "organism": "Gallus gallus"
+  },
+  "P00916": {
+   "name": "Carbonic anhydrase 1",
+   "genes": "CA1",
+   "organism": "Macaca mulatta"
+  },
+  "O70528": {
+   "name": "5-hydroxytryptamine receptor 4",
+   "genes": "HTR4",
+   "organism": "Cavia porcellus"
+  },
+  "O70526": {
+   "name": "B2 bradykinin receptor",
+   "genes": "BDKRB2",
+   "organism": "Cavia porcellus"
+  },
+  "P00800": {
+   "name": "Thermolysin",
+   "genes": "npr",
+   "organism": "Bacillus thermoproteolyticus"
+  },
+  "P01579": {
+   "name": "Interferon gamma",
+   "genes": "IFNG",
+   "organism": "Homo sapiens"
+  },
+  "P02776": {
+   "name": "Platelet factor 4",
+   "genes": "PF4",
+   "organism": "Homo sapiens"
+  },
+  "P03951": {
+   "name": "Coagulation factor XI",
+   "genes": "F11",
+   "organism": "Homo sapiens"
+  },
+  "P04406": {
+   "name": "Glyceraldehyde-3-phosphate dehydrogenase",
+   "genes": "GAPDH",
+   "organism": "Homo sapiens"
+  },
+  "P01730": {
+   "name": "T-cell surface glycoprotein CD4",
+   "genes": "CD4",
+   "organism": "Homo sapiens"
+  },
+  "P02766": {
+   "name": "Transthyretin",
+   "genes": "TTR",
+   "organism": "Homo sapiens"
+  },
+  "P02768": {
+   "name": "Albumin",
+   "genes": "ALB",
+   "organism": "Homo sapiens"
+  },
+  "P04629": {
+   "name": "High affinity nerve growth factor receptor",
+   "genes": "NTRK1",
+   "organism": "Homo sapiens"
+  },
+  "P05089": {
+   "name": "Arginase-1",
+   "genes": "ARG1",
+   "organism": "Homo sapiens"
+  },
+  "P05164": {
+   "name": "Myeloperoxidase",
+   "genes": "MPO",
+   "organism": "Homo sapiens"
+  },
+  "P05230": {
+   "name": "Fibroblast growth factor 1",
+   "genes": "FGF1",
+   "organism": "Homo sapiens"
+  },
+  "P01116": {
+   "name": "GTPase KRas",
+   "genes": "KRAS",
+   "organism": "Homo sapiens"
+  },
+  "P05129": {
+   "name": "Protein kinase C gamma type",
+   "genes": "PRKCG",
+   "organism": "Homo sapiens"
+  },
+  "P05162": {
+   "name": "Galectin-2",
+   "genes": "LGALS2",
+   "organism": "Homo sapiens"
+  },
+  "P05412": {
+   "name": "Transcription factor Jun",
+   "genes": "JUN",
+   "organism": "Homo sapiens"
+  },
+  "P01375": {
+   "name": "Tumor necrosis factor",
+   "genes": "TNF",
+   "organism": "Homo sapiens"
+  },
+  "P04798": {
+   "name": "Cytochrome P450 1A1",
+   "genes": "CYP1A1",
+   "organism": "Homo sapiens"
+  },
+  "P05121": {
+   "name": "Plasminogen activator inhibitor 1",
+   "genes": "SERPINE1",
+   "organism": "Homo sapiens"
+  },
+  "P05413": {
+   "name": "Fatty acid-binding protein, heart",
+   "genes": "FABP3",
+   "organism": "Homo sapiens"
+  },
+  "P06241": {
+   "name": "Tyrosine-protein kinase Fyn",
+   "genes": "FYN",
+   "organism": "Homo sapiens"
+  },
+  "P01127": {
+   "name": "Platelet-derived growth factor subunit B",
+   "genes": "PDGFB",
+   "organism": "Homo sapiens"
+  },
+  "P01213": {
+   "name": "Proenkephalin-B",
+   "genes": "PDYN",
+   "organism": "Homo sapiens"
+  },
+  "P01374": {
+   "name": "Lymphotoxin-alpha",
+   "genes": "LTA",
+   "organism": "Homo sapiens"
+  },
+  "P04054": {
+   "name": "Phospholipase A2",
+   "genes": "PLA2G1B",
+   "organism": "Homo sapiens"
+  },
+  "P04271": {
+   "name": "Protein S100-B",
+   "genes": "S100B",
+   "organism": "Homo sapiens"
+  },
+  "P04818": {
+   "name": "Thymidylate synthase",
+   "genes": "TYMS",
+   "organism": "Homo sapiens"
+  },
+  "P05181": {
+   "name": "Cytochrome P450 2E1",
+   "genes": "CYP2E1",
+   "organism": "Homo sapiens"
+  },
+  "P06401": {
+   "name": "Progesterone receptor",
+   "genes": "PGR",
+   "organism": "Homo sapiens"
+  },
+  "P02724": {
+   "name": "Glycophorin-A",
+   "genes": "GYPA",
+   "organism": "Homo sapiens"
+  },
+  "P05771": {
+   "name": "Protein kinase C beta type",
+   "genes": "PRKCB",
+   "organism": "Homo sapiens"
+  },
+  "P03372": {
+   "name": "Estrogen receptor",
+   "genes": "ESR1",
+   "organism": "Homo sapiens"
+  },
+  "P04278": {
+   "name": "Sex hormone-binding globulin",
+   "genes": "SHBG",
+   "organism": "Homo sapiens"
+  },
+  "P06239": {
+   "name": "Tyrosine-protein kinase Lck",
+   "genes": "LCK",
+   "organism": "Homo sapiens"
+  },
+  "P05067": {
+   "name": "Amyloid-beta precursor protein",
+   "genes": "APP",
+   "organism": "Homo sapiens"
+  },
+  "P02769": {
+   "name": "Albumin",
+   "genes": "ALB",
+   "organism": "Bos taurus"
+  },
+  "P05132": {
+   "name": "cAMP-dependent protein kinase catalytic subunit alpha",
+   "genes": "Prkaca",
+   "organism": "Mus musculus"
+  },
+  "P02754": {
+   "name": "Beta-lactoglobulin",
+   "genes": "LGB",
+   "organism": "Bos taurus"
+  },
+  "P02554": {
+   "name": "Tubulin beta chain",
+   "genes": "",
+   "organism": "Sus scrofa"
+  },
+  "P04326": {
+   "name": "Protein Tat",
+   "genes": "tat",
+   "organism": "Human immunodeficiency virus type 1 group M subtype B (isolate PCV12)"
+  },
+  "P04608": {
+   "name": "Protein Tat",
+   "genes": "tat",
+   "organism": "Human immunodeficiency virus type 1 group M subtype B (isolate HXB2)"
+  },
+  "P05364": {
+   "name": "Beta-lactamase",
+   "genes": "ampC",
+   "organism": "Enterobacter cloacae"
+  },
+  "P02752": {
+   "name": "Riboflavin-binding protein",
+   "genes": "",
+   "organism": "Gallus gallus"
+  },
+  "P03452": {
+   "name": "Hemagglutinin",
+   "genes": "HA",
+   "organism": "Influenza A virus (strain A/Puerto Rico/8/1934 H1N1)"
+  },
+  "P03120": {
+   "name": "Regulatory protein E2",
+   "genes": "E2",
+   "organism": "Human papillomavirus type 16"
+  },
+  "P03428": {
+   "name": "Polymerase basic protein 2",
+   "genes": "PB2",
+   "organism": "Influenza A virus (strain A/Puerto Rico/8/1934 H1N1)"
+  },
+  "P04191": {
+   "name": "Sarcoplasmic/endoplasmic reticulum calcium ATPase 1",
+   "genes": "ATP2A1",
+   "organism": "Oryctolagus cuniculus"
+  },
+  "P04058": {
+   "name": "Acetylcholinesterase",
+   "genes": "ache",
+   "organism": "Tetronarce californica"
+  },
+  "P04578": {
+   "name": "Envelope glycoprotein gp160",
+   "genes": "env",
+   "organism": "Human immunodeficiency virus type 1 group M subtype B (isolate HXB2)"
+  },
+  "P03118": {
+   "name": "Regulatory protein E2",
+   "genes": "E2",
+   "organism": "Human papillomavirus type 1"
+  },
+  "P04015": {
+   "name": "Regulatory protein E2",
+   "genes": "E2",
+   "organism": "Human papillomavirus 11"
+  },
+  "P08172": {
+   "name": "Muscarinic acetylcholine receptor M2",
+   "genes": "CHRM2",
+   "organism": "Homo sapiens"
+  },
+  "P09038": {
+   "name": "Fibroblast growth factor 2",
+   "genes": "FGF2",
+   "organism": "Homo sapiens"
+  },
+  "P09769": {
+   "name": "Tyrosine-protein kinase Fgr",
+   "genes": "FGR",
+   "organism": "Homo sapiens"
+  },
+  "P09874": {
+   "name": "Poly [ADP-ribose] polymerase 1",
+   "genes": "PARP1",
+   "organism": "Homo sapiens"
+  },
+  "P07332": {
+   "name": "Tyrosine-protein kinase Fes/Fps",
+   "genes": "FES",
+   "organism": "Homo sapiens"
+  },
+  "P08173": {
+   "name": "Muscarinic acetylcholine receptor M4",
+   "genes": "CHRM4",
+   "organism": "Homo sapiens"
+  },
+  "P08246": {
+   "name": "Neutrophil elastase",
+   "genes": "ELANE",
+   "organism": "Homo sapiens"
+  },
+  "P08254": {
+   "name": "Stromelysin-1",
+   "genes": "MMP3",
+   "organism": "Homo sapiens"
+  },
+  "P08908": {
+   "name": "5-hydroxytryptamine receptor 1A",
+   "genes": "HTR1A",
+   "organism": "Homo sapiens"
+  },
+  "P09382": {
+   "name": "Galectin-1",
+   "genes": "LGALS1",
+   "organism": "Homo sapiens"
+  },
+  "P07306": {
+   "name": "Asialoglycoprotein receptor 1",
+   "genes": "ASGR1",
+   "organism": "Homo sapiens"
+  },
+  "P07327": {
+   "name": "Alcohol dehydrogenase 1A",
+   "genes": "ADH1A",
+   "organism": "Homo sapiens"
+  },
+  "P07339": {
+   "name": "Cathepsin D",
+   "genes": "CTSD",
+   "organism": "Homo sapiens"
+  },
+  "P07947": {
+   "name": "Tyrosine-protein kinase Yes",
+   "genes": "YES1",
+   "organism": "Homo sapiens"
+  },
+  "P08235": {
+   "name": "Mineralocorticoid receptor",
+   "genes": "NR3C2",
+   "organism": "Homo sapiens"
+  },
+  "P08238": {
+   "name": "Heat shock protein HSP 90-beta",
+   "genes": "HSP90AB1",
+   "organism": "Homo sapiens"
+  },
+  "P08684": {
+   "name": "Cytochrome P450 3A4",
+   "genes": "CYP3A4",
+   "organism": "Homo sapiens"
+  },
+  "P09429": {
+   "name": "High mobility group protein B1",
+   "genes": "HMGB1",
+   "organism": "Homo sapiens"
+  },
+  "P07477": {
+   "name": "Serine protease 1",
+   "genes": "PRSS1",
+   "organism": "Homo sapiens"
+  },
+  "P07550": {
+   "name": "Beta-2 adrenergic receptor",
+   "genes": "ADRB2",
+   "organism": "Homo sapiens"
+  },
+  "P07900": {
+   "name": "Heat shock protein HSP 90-alpha",
+   "genes": "HSP90AA1",
+   "organism": "Homo sapiens"
+  },
+  "P07948": {
+   "name": "Tyrosine-protein kinase Lyn",
+   "genes": "LYN",
+   "organism": "Homo sapiens"
+  },
+  "P09651": {
+   "name": "Heterogeneous nuclear ribonucleoprotein A1",
+   "genes": "HNRNPA1",
+   "organism": "Homo sapiens"
+  },
+  "P08588": {
+   "name": "Beta-1 adrenergic receptor",
+   "genes": "ADRB1",
+   "organism": "Homo sapiens"
+  },
+  "P08913": {
+   "name": "Alpha-2A adrenergic receptor",
+   "genes": "ADRA2A",
+   "organism": "Homo sapiens"
+  },
+  "P09960": {
+   "name": "Leukotriene A-4 hydrolase",
+   "genes": "LTA4H",
+   "organism": "Homo sapiens"
+  },
+  "P08253": {
+   "name": "72 kDa type IV collagenase",
+   "genes": "MMP2",
+   "organism": "Homo sapiens"
+  },
+  "P06730": {
+   "name": "Eukaryotic translation initiation factor 4E",
+   "genes": "EIF4E",
+   "organism": "Homo sapiens"
+  },
+  "P07288": {
+   "name": "Prostate-specific antigen",
+   "genes": "KLK3",
+   "organism": "Homo sapiens"
+  },
+  "P07333": {
+   "name": "Macrophage colony-stimulating factor 1 receptor",
+   "genes": "CSF1R",
+   "organism": "Homo sapiens"
+  },
+  "P08631": {
+   "name": "Tyrosine-protein kinase HCK",
+   "genes": "HCK",
+   "organism": "Homo sapiens"
+  },
+  "P08191": {
+   "name": "Type 1 fimbrin D-mannose specific adhesin",
+   "genes": "fimH",
+   "organism": "Escherichia coli (strain K12)"
+  },
+  "P08482": {
+   "name": "Muscarinic acetylcholine receptor M1",
+   "genes": "Chrm1",
+   "organism": "Rattus norvegicus"
+  },
+  "P08483": {
+   "name": "Muscarinic acetylcholine receptor M3",
+   "genes": "Chrm3",
+   "organism": "Rattus norvegicus"
+  },
+  "P08909": {
+   "name": "5-hydroxytryptamine receptor 2C",
+   "genes": "Htr2c",
+   "organism": "Rattus norvegicus"
+  },
+  "P0A6G7": {
+   "name": "ATP-dependent Clp protease proteolytic subunit",
+   "genes": "clpP",
+   "organism": "Escherichia coli (strain K12)"
+  },
+  "P08485": {
+   "name": "Muscarinic acetylcholine receptor M4",
+   "genes": "Chrm4",
+   "organism": "Rattus norvegicus"
+  },
+  "P0A988": {
+   "name": "Beta sliding clamp",
+   "genes": "dnaN",
+   "organism": "Escherichia coli (strain K12)"
+  },
+  "P0AC13": {
+   "name": "Dihydropteroate synthase",
+   "genes": "folP",
+   "organism": "Escherichia coli (strain K12)"
+  },
+  "P0A722": {
+   "name": "Acyl-[acyl-carrier-protein]--UDP-N-acetylglucosamine O-acyltransferase",
+   "genes": "lpxA",
+   "organism": "Escherichia coli (strain K12)"
+  },
+  "P0A9J4": {
+   "name": "2-dehydropantoate 2-reductase",
+   "genes": "panE",
+   "organism": "Escherichia coli (strain K12)"
+  },
+  "P0A6D3": {
+   "name": "3-phosphoshikimate 1-carboxyvinyltransferase",
+   "genes": "aroA",
+   "organism": "Escherichia coli (strain K12)"
+  },
+  "P0A6F1": {
+   "name": "Carbamoyl phosphate synthase small chain",
+   "genes": "carA",
+   "organism": "Escherichia coli (strain K12)"
+  },
+  "P0A9A6": {
+   "name": "Cell division protein FtsZ",
+   "genes": "ftsZ",
+   "organism": "Escherichia coli (strain K12)"
+  },
+  "P0AES6": {
+   "name": "DNA gyrase subunit B",
+   "genes": "gyrB",
+   "organism": "Escherichia coli (strain K12)"
+  },
+  "P07445": {
+   "name": "Steroid Delta-isomerase",
+   "genes": "ksi",
+   "organism": "Pseudomonas putida"
+  },
+  "P0A031": {
+   "name": "Cell division protein FtsZ",
+   "genes": "ftsZ",
+   "organism": "Staphylococcus aureus"
+  },
+  "P0A881": {
+   "name": "Trp operon repressor",
+   "genes": "trpR",
+   "organism": "Escherichia coli (strain K12)"
+  },
+  "P07382": {
+   "name": "Bifunctional dihydrofolate reductase-thymidylate synthase",
+   "genes": "",
+   "organism": "Leishmania major"
+  },
+  "P0A2Y6": {
+   "name": "Chorismate synthase",
+   "genes": "aroC",
+   "organism": "Streptococcus pneumoniae serotype 4 (strain ATCC BAA-334 / TIGR4)"
+  },
+  "P0DMS8": {
+   "name": "Adenosine receptor A3",
+   "genes": "ADORA3",
+   "organism": "Homo sapiens"
+  },
+  "P10721": {
+   "name": "Mast/stem cell growth factor receptor Kit",
+   "genes": "KIT",
+   "organism": "Homo sapiens"
+  },
+  "P14174": {
+   "name": "Macrophage migration inhibitory factor",
+   "genes": "MIF",
+   "organism": "Homo sapiens"
+  },
+  "P14867": {
+   "name": "Gamma-aminobutyric acid receptor subunit alpha-1",
+   "genes": "GABRA1",
+   "organism": "Homo sapiens"
+  },
+  "P14920": {
+   "name": "D-amino-acid oxidase",
+   "genes": "DAO",
+   "organism": "Homo sapiens"
+  },
+  "P15090": {
+   "name": "Fatty acid-binding protein, adipocyte",
+   "genes": "FABP4",
+   "organism": "Homo sapiens"
+  },
+  "P10253": {
+   "name": "Lysosomal alpha-glucosidase",
+   "genes": "GAA",
+   "organism": "Homo sapiens"
+  },
+  "P13631": {
+   "name": "Retinoic acid receptor gamma",
+   "genes": "RARG",
+   "organism": "Homo sapiens"
+  },
+  "P15056": {
+   "name": "Serine/threonine-protein kinase B-raf",
+   "genes": "BRAF",
+   "organism": "Homo sapiens"
+  },
+  "P10415": {
+   "name": "Apoptosis regulator Bcl-2",
+   "genes": "BCL2",
+   "organism": "Homo sapiens"
+  },
+  "P11309": {
+   "name": "Serine/threonine-protein kinase pim-1",
+   "genes": "PIM1",
+   "organism": "Homo sapiens"
+  },
+  "P12643": {
+   "name": "Bone morphogenetic protein 2",
+   "genes": "BMP2",
+   "organism": "Homo sapiens"
+  },
+  "P14416": {
+   "name": "Dopamine receptor D2",
+   "genes": "DRD2",
+   "organism": "Homo sapiens"
+  },
+  "P0C1S8": {
+   "name": "Wee1-like protein kinase 2",
+   "genes": "WEE2",
+   "organism": "Homo sapiens"
+  },
+  "P11086": {
+   "name": "Phenylethanolamine N-methyltransferase",
+   "genes": "PNMT",
+   "organism": "Homo sapiens"
+  },
+  "P11166": {
+   "name": "Solute carrier family 2, facilitated glucose transporter member 1",
+   "genes": "SLC2A1",
+   "organism": "Homo sapiens"
+  },
+  "P11473": {
+   "name": "Vitamin D3 receptor",
+   "genes": "VDR",
+   "organism": "Homo sapiens"
+  },
+  "P11802": {
+   "name": "Cyclin-dependent kinase 4",
+   "genes": "CDK4",
+   "organism": "Homo sapiens"
+  },
+  "P12931": {
+   "name": "Proto-oncogene tyrosine-protein kinase Src",
+   "genes": "SRC",
+   "organism": "Homo sapiens"
+  },
+  "P13945": {
+   "name": "Beta-3 adrenergic receptor",
+   "genes": "ADRB3",
+   "organism": "Homo sapiens"
+  },
+  "P15121": {
+   "name": "Aldo-keto reductase family 1 member B1",
+   "genes": "AKR1B1",
+   "organism": "Homo sapiens"
+  },
+  "P15311": {
+   "name": "Ezrin",
+   "genes": "EZR",
+   "organism": "Homo sapiens"
+  },
+  "P15735": {
+   "name": "Phosphorylase b kinase gamma catalytic chain, liver/testis isoform",
+   "genes": "PHKG2",
+   "organism": "Homo sapiens"
+  },
+  "P0C264": {
+   "name": "Uncharacterized serine/threonine-protein kinase SBK3",
+   "genes": "SBK3",
+   "organism": "Homo sapiens"
+  },
+  "P10826": {
+   "name": "Retinoic acid receptor beta",
+   "genes": "RARB",
+   "organism": "Homo sapiens"
+  },
+  "P11387": {
+   "name": "DNA topoisomerase 1",
+   "genes": "TOP1",
+   "organism": "Homo sapiens"
+  },
+  "P13500": {
+   "name": "C-C motif chemokine 2",
+   "genes": "CCL2",
+   "organism": "Homo sapiens"
+  },
+  "P14625": {
+   "name": "Endoplasmin",
+   "genes": "HSP90B1",
+   "organism": "Homo sapiens"
+  },
+  "P14902": {
+   "name": "Indoleamine 2,3-dioxygenase 1",
+   "genes": "IDO1",
+   "organism": "Homo sapiens"
+  },
+  "P15498": {
+   "name": "Proto-oncogene vav",
+   "genes": "VAV1",
+   "organism": "Homo sapiens"
+  },
+  "P11142": {
+   "name": "Heat shock cognate 71 kDa protein",
+   "genes": "HSPA8",
+   "organism": "Homo sapiens"
+  },
+  "P10827": {
+   "name": "Thyroid hormone receptor alpha",
+   "genes": "THRA",
+   "organism": "Homo sapiens"
+  },
+  "P10828": {
+   "name": "Thyroid hormone receptor beta",
+   "genes": "THRB",
+   "organism": "Homo sapiens"
+  },
+  "P11229": {
+   "name": "Muscarinic acetylcholine receptor M1",
+   "genes": "CHRM1",
+   "organism": "Homo sapiens"
+  },
+  "P10275": {
+   "name": "Androgen receptor",
+   "genes": "AR",
+   "organism": "Homo sapiens"
+  },
+  "P10276": {
+   "name": "Retinoic acid receptor alpha",
+   "genes": "RARA",
+   "organism": "Homo sapiens"
+  },
+  "P10636": {
+   "name": "Microtubule-associated protein tau",
+   "genes": "MAPT",
+   "organism": "Homo sapiens"
+  },
+  "P11362": {
+   "name": "Fibroblast growth factor receptor 1",
+   "genes": "FGFR1",
+   "organism": "Homo sapiens"
+  },
+  "P14210": {
+   "name": "Hepatocyte growth factor",
+   "genes": "HGF",
+   "organism": "Homo sapiens"
+  },
+  "P15692": {
+   "name": "Vascular endothelial growth factor A, long form",
+   "genes": "VEGFA",
+   "organism": "Homo sapiens"
+  },
+  "P11103": {
+   "name": "Poly [ADP-ribose] polymerase 1",
+   "genes": "Parp1",
+   "organism": "Mus musculus"
+  },
+  "P14842": {
+   "name": "5-hydroxytryptamine receptor 2A",
+   "genes": "Htr2a",
+   "organism": "Rattus norvegicus"
+  },
+  "P10688": {
+   "name": "1-phosphatidylinositol 4,5-bisphosphate phosphodiesterase delta-1",
+   "genes": "Plcd1",
+   "organism": "Rattus norvegicus"
+  },
+  "P11416": {
+   "name": "Retinoic acid receptor alpha",
+   "genes": "Rara",
+   "organism": "Mus musculus"
+  },
+  "P15379": {
+   "name": "CD44 antigen",
+   "genes": "Cd44",
+   "organism": "Mus musculus"
+  },
+  "P14600": {
+   "name": "Substance-P receptor",
+   "genes": "Tacr1",
+   "organism": "Rattus norvegicus"
+  },
+  "P10980": {
+   "name": "Muscarinic acetylcholine receptor M2",
+   "genes": "Chrm2",
+   "organism": "Rattus norvegicus"
+  },
+  "P15474": {
+   "name": "3-dehydroquinate dehydratase",
+   "genes": "aroQ",
+   "organism": "Streptomyces coelicolor (strain ATCC BAA-471 / A3(2) / M145)"
+  },
+  "P15494": {
+   "name": "Major pollen allergen Bet v 1-A",
+   "genes": "BETVIA",
+   "organism": "Betula pendula"
+  },
+  "P11838": {
+   "name": "Endothiapepsin",
+   "genes": "EAPA",
+   "organism": "Cryphonectria parasitica"
+  },
+  "P16389": {
+   "name": "Potassium voltage-gated channel subfamily A member 2",
+   "genes": "KCNA2",
+   "organism": "Homo sapiens"
+  },
+  "P16591": {
+   "name": "Tyrosine-protein kinase Fer",
+   "genes": "FER",
+   "organism": "Homo sapiens"
+  },
+  "P17252": {
+   "name": "Protein kinase C alpha type",
+   "genes": "PRKCA",
+   "organism": "Homo sapiens"
+  },
+  "P20794": {
+   "name": "Serine/threonine-protein kinase MAK",
+   "genes": "MAK",
+   "organism": "Homo sapiens"
+  },
+  "P21728": {
+   "name": "Dopamine receptor D1",
+   "genes": "DRD1",
+   "organism": "Homo sapiens"
+  },
+  "P16050": {
+   "name": "Polyunsaturated fatty acid lipoxygenase ALOX15",
+   "genes": "ALOX15",
+   "organism": "Homo sapiens"
+  },
+  "P16083": {
+   "name": "Ribosyldihydronicotinamide dehydrogenase [quinone]",
+   "genes": "NQO2",
+   "organism": "Homo sapiens"
+  },
+  "P18031": {
+   "name": "Tyrosine-protein phosphatase non-receptor type 1",
+   "genes": "PTPN1",
+   "organism": "Homo sapiens"
+  },
+  "P18089": {
+   "name": "Alpha-2B adrenergic receptor",
+   "genes": "ADRA2B",
+   "organism": "Homo sapiens"
+  },
+  "P21731": {
+   "name": "Thromboxane A2 receptor",
+   "genes": "TBXA2R",
+   "organism": "Homo sapiens"
+  },
+  "P17181": {
+   "name": "Interferon alpha/beta receptor 1",
+   "genes": "IFNAR1",
+   "organism": "Homo sapiens"
+  },
+  "P20916": {
+   "name": "Myelin-associated glycoprotein",
+   "genes": "MAG",
+   "organism": "Homo sapiens"
+  },
+  "P21452": {
+   "name": "Substance-K receptor",
+   "genes": "TACR2",
+   "organism": "Homo sapiens"
+  },
+  "P17658": {
+   "name": "Potassium voltage-gated channel subfamily A member 6",
+   "genes": "KCNA6",
+   "organism": "Homo sapiens"
+  },
+  "P19793": {
+   "name": "Retinoic acid receptor RXR-alpha",
+   "genes": "RXRA",
+   "organism": "Homo sapiens"
+  },
+  "P20393": {
+   "name": "Nuclear receptor subfamily 1 group D member 1",
+   "genes": "NR1D1",
+   "organism": "Homo sapiens"
+  },
+  "P16442": {
+   "name": "Histo-blood group ABO system transferase",
+   "genes": "ABO",
+   "organism": "Homo sapiens"
+  },
+  "P16581": {
+   "name": "E-selectin",
+   "genes": "SELE",
+   "organism": "Homo sapiens"
+  },
+  "P17612": {
+   "name": "cAMP-dependent protein kinase catalytic subunit alpha",
+   "genes": "PRKACA",
+   "organism": "Homo sapiens"
+  },
+  "P17752": {
+   "name": "Tryptophan 5-hydroxylase 1",
+   "genes": "TPH1",
+   "organism": "Homo sapiens"
+  },
+  "P17931": {
+   "name": "Galectin-3",
+   "genes": "LGALS3",
+   "organism": "Homo sapiens"
+  },
+  "P19525": {
+   "name": "Interferon-induced, double-stranded RNA-activated protein kinase",
+   "genes": "EIF2AK2",
+   "organism": "Homo sapiens"
+  },
+  "P19784": {
+   "name": "Casein kinase II subunit alpha'",
+   "genes": "CSNK2A2",
+   "organism": "Homo sapiens"
+  },
+  "P20248": {
+   "name": "Cyclin-A2",
+   "genes": "CCNA2",
+   "organism": "Homo sapiens"
+  },
+  "P20309": {
+   "name": "Muscarinic acetylcholine receptor M3",
+   "genes": "CHRM3",
+   "organism": "Homo sapiens"
+  },
+  "P21462": {
+   "name": "N-formyl peptide receptor 1",
+   "genes": "FPR1",
+   "organism": "Homo sapiens"
+  },
+  "P21554": {
+   "name": "Cannabinoid receptor 1",
+   "genes": "CNR1",
+   "organism": "Homo sapiens"
+  },
+  "P21964": {
+   "name": "Catechol O-methyltransferase",
+   "genes": "COMT",
+   "organism": "Homo sapiens"
+  },
+  "P21709": {
+   "name": "Ephrin type-A receptor 1",
+   "genes": "EPHA1",
+   "organism": "Homo sapiens"
+  },
+  "P20273": {
+   "name": "B-cell receptor CD22",
+   "genes": "CD22",
+   "organism": "Homo sapiens"
+  },
+  "P22001": {
+   "name": "Potassium voltage-gated channel subfamily A member 3",
+   "genes": "KCNA3",
+   "organism": "Homo sapiens"
+  },
+  "P21802": {
+   "name": "Fibroblast growth factor receptor 2",
+   "genes": "FGFR2",
+   "organism": "Homo sapiens"
+  },
+  "P16070": {
+   "name": "CD44 antigen",
+   "genes": "CD44",
+   "organism": "Homo sapiens"
+  },
+  "P20288": {
+   "name": "Dopamine receptor D2",
+   "genes": "DRD2",
+   "organism": "Bos taurus"
+  },
+  "P16257": {
+   "name": "Translocator protein",
+   "genes": "Tspo",
+   "organism": "Rattus norvegicus"
+  },
+  "P18901": {
+   "name": "Dopamine receptor D1",
+   "genes": "Drd1",
+   "organism": "Rattus norvegicus"
+  },
+  "P16110": {
+   "name": "Galectin-3",
+   "genes": "Lgals3",
+   "organism": "Mus musculus"
+  },
+  "P17865": {
+   "name": "Cell division protein FtsZ",
+   "genes": "ftsZ",
+   "organism": "Bacillus subtilis (strain 168)"
+  },
+  "P18911": {
+   "name": "Retinoic acid receptor gamma",
+   "genes": "Rarg",
+   "organism": "Mus musculus"
+  },
+  "P19120": {
+   "name": "Heat shock cognate 71 kDa protein",
+   "genes": "HSPA8",
+   "organism": "Bos taurus"
+  },
+  "P18090": {
+   "name": "Beta-1 adrenergic receptor",
+   "genes": "Adrb1",
+   "organism": "Rattus norvegicus"
+  },
+  "P19020": {
+   "name": "Dopamine receptor D3",
+   "genes": "Drd3",
+   "organism": "Rattus norvegicus"
+  },
+  "P20961": {
+   "name": "Plasminogen activator inhibitor 1",
+   "genes": "Serpine1",
+   "organism": "Rattus norvegicus"
+  },
+  "P21836": {
+   "name": "Acetylcholinesterase",
+   "genes": "Ache",
+   "organism": "Mus musculus"
+  },
+  "P16177": {
+   "name": "Neuromedin-K receptor",
+   "genes": "Tacr3",
+   "organism": "Rattus norvegicus"
+  },
+  "P16390": {
+   "name": "Potassium voltage-gated channel subfamily A member 3",
+   "genes": "Kcna3",
+   "organism": "Mus musculus"
+  },
+  "P16610": {
+   "name": "Substance-K receptor",
+   "genes": "Tacr2",
+   "organism": "Rattus norvegicus"
+  },
+  "P19491": {
+   "name": "Glutamate receptor 2",
+   "genes": "Gria2",
+   "organism": "Rattus norvegicus"
+  },
+  "P21645": {
+   "name": "UDP-3-O-(3-hydroxymyristoyl)glucosamine N-acyltransferase",
+   "genes": "lpxD",
+   "organism": "Escherichia coli (strain K12)"
+  },
+  "P19921": {
+   "name": "Carbon monoxide dehydrogenase small chain",
+   "genes": "coxS",
+   "organism": "Afipia carboxidovorans (strain ATCC 49405 / DSM 1227 / KCTC 32145 / OM5)"
+  },
+  "P22303": {
+   "name": "Acetylcholinesterase",
+   "genes": "ACHE",
+   "organism": "Homo sapiens"
+  },
+  "P22455": {
+   "name": "Fibroblast growth factor receptor 4",
+   "genes": "FGFR4",
+   "organism": "Homo sapiens"
+  },
+  "P23921": {
+   "name": "Ribonucleoside-diphosphate reductase large subunit",
+   "genes": "RRM1",
+   "organism": "Homo sapiens"
+  },
+  "P25025": {
+   "name": "C-X-C chemokine receptor type 2",
+   "genes": "CXCR2",
+   "organism": "Homo sapiens"
+  },
+  "P25098": {
+   "name": "G protein-coupled receptor kinase 2",
+   "genes": "GRK2",
+   "organism": "Homo sapiens"
+  },
+  "P25103": {
+   "name": "Substance-P receptor",
+   "genes": "TACR1",
+   "organism": "Homo sapiens"
+  },
+  "P25929": {
+   "name": "Neuropeptide Y receptor type 1",
+   "genes": "NPY1R",
+   "organism": "Homo sapiens"
+  },
+  "P27037": {
+   "name": "Activin receptor type-2A",
+   "genes": "ACVR2A",
+   "organism": "Homo sapiens"
+  },
+  "P27694": {
+   "name": "Replication protein A 70 kDa DNA-binding subunit",
+   "genes": "RPA1",
+   "organism": "Homo sapiens"
+  },
+  "P28335": {
+   "name": "5-hydroxytryptamine receptor 2C",
+   "genes": "HTR2C",
+   "organism": "Homo sapiens"
+  },
+  "P22460": {
+   "name": "Potassium voltage-gated channel subfamily A member 5",
+   "genes": "KCNA5",
+   "organism": "Homo sapiens"
+  },
+  "P24593": {
+   "name": "Insulin-like growth factor-binding protein 5",
+   "genes": "IGFBP5",
+   "organism": "Homo sapiens"
+  },
+  "P23280": {
+   "name": "Carbonic anhydrase 6",
+   "genes": "CA6",
+   "organism": "Homo sapiens"
+  },
+  "P23284": {
+   "name": "Peptidyl-prolyl cis-trans isomerase B",
+   "genes": "PPIB",
+   "organism": "Homo sapiens"
+  },
+  "P23443": {
+   "name": "Ribosomal protein S6 kinase beta-1",
+   "genes": "RPS6KB1",
+   "organism": "Homo sapiens"
+  },
+  "P23975": {
+   "name": "Sodium-dependent noradrenaline transporter",
+   "genes": "SLC6A2",
+   "organism": "Homo sapiens"
+  },
+  "P24723": {
+   "name": "Protein kinase C eta type",
+   "genes": "PRKCH",
+   "organism": "Homo sapiens"
+  },
+  "P25090": {
+   "name": "N-formyl peptide receptor 2",
+   "genes": "FPR2",
+   "organism": "Homo sapiens"
+  },
+  "P25101": {
+   "name": "Endothelin-1 receptor",
+   "genes": "EDNRA",
+   "organism": "Homo sapiens"
+  },
+  "P27361": {
+   "name": "Mitogen-activated protein kinase 3",
+   "genes": "MAPK3",
+   "organism": "Homo sapiens"
+  },
+  "P27487": {
+   "name": "Dipeptidyl peptidase 4",
+   "genes": "DPP4",
+   "organism": "Homo sapiens"
+  },
+  "P22004": {
+   "name": "Bone morphogenetic protein 6",
+   "genes": "BMP6",
+   "organism": "Homo sapiens"
+  },
+  "P22748": {
+   "name": "Carbonic anhydrase 4",
+   "genes": "CA4",
+   "organism": "Homo sapiens"
+  },
+  "P24941": {
+   "name": "Cyclin-dependent kinase 2",
+   "genes": "CDK2",
+   "organism": "Homo sapiens"
+  },
+  "P25774": {
+   "name": "Cathepsin S",
+   "genes": "CTSS",
+   "organism": "Homo sapiens"
+  },
+  "P22392": {
+   "name": "Nucleoside diphosphate kinase B",
+   "genes": "NME2",
+   "organism": "Homo sapiens"
+  },
+  "P25116": {
+   "name": "Proteinase-activated receptor 1",
+   "genes": "F2R",
+   "organism": "Homo sapiens"
+  },
+  "P27348": {
+   "name": "14-3-3 protein theta",
+   "genes": "YWHAQ",
+   "organism": "Homo sapiens"
+  },
+  "P28221": {
+   "name": "5-hydroxytryptamine receptor 1D",
+   "genes": "HTR1D",
+   "organism": "Homo sapiens"
+  },
+  "P28222": {
+   "name": "5-hydroxytryptamine receptor 1B",
+   "genes": "HTR1B",
+   "organism": "Homo sapiens"
+  },
+  "P25440": {
+   "name": "Bromodomain-containing protein 2",
+   "genes": "BRD2",
+   "organism": "Homo sapiens"
+  },
+  "P22694": {
+   "name": "cAMP-dependent protein kinase catalytic subunit beta",
+   "genes": "PRKACB",
+   "organism": "Homo sapiens"
+  },
+  "P24046": {
+   "name": "Gamma-aminobutyric acid receptor subunit rho-1",
+   "genes": "GABRR1",
+   "organism": "Homo sapiens"
+  },
+  "P22607": {
+   "name": "Fibroblast growth factor receptor 3",
+   "genes": "FGFR3",
+   "organism": "Homo sapiens"
+  },
+  "P22307": {
+   "name": "Sterol carrier protein 2",
+   "genes": "SCP2",
+   "organism": "Homo sapiens"
+  },
+  "P22736": {
+   "name": "Nuclear receptor subfamily 4immunitygroup A member 1",
+   "genes": "NR4A1",
+   "organism": "Homo sapiens"
+  },
+  "P24557": {
+   "name": "Thromboxane-A synthase",
+   "genes": "TBXAS1",
+   "organism": "Homo sapiens"
+  },
+  "P22935": {
+   "name": "Cellular retinoic acid-binding protein 2",
+   "genes": "Crabp2",
+   "organism": "Mus musculus"
+  },
+  "P23944": {
+   "name": "Alpha-1D adrenergic receptor",
+   "genes": "Adra1d",
+   "organism": "Rattus norvegicus"
+  },
+  "P22756": {
+   "name": "Glutamate receptor ionotropic, kainate 1",
+   "genes": "Grik1",
+   "organism": "Rattus norvegicus"
+  },
+  "P23977": {
+   "name": "Sodium-dependent dopamine transporter",
+   "genes": "Slc6a3",
+   "organism": "Rattus norvegicus"
+  },
+  "P25095": {
+   "name": "Type-1 angiotensin II receptor A",
+   "genes": "Agtr1",
+   "organism": "Rattus norvegicus"
+  },
+  "P25102": {
+   "name": "Histamine H2 receptor",
+   "genes": "Hrh2",
+   "organism": "Rattus norvegicus"
+  },
+  "P23574": {
+   "name": "Gamma-aminobutyric acid receptor subunit gamma-1",
+   "genes": "Gabrg1",
+   "organism": "Rattus norvegicus"
+  },
+  "P25023": {
+   "name": "B2 bradykinin receptor",
+   "genes": "Bdkrb2",
+   "organism": "Rattus norvegicus"
+  },
+  "P25099": {
+   "name": "Adenosine receptor A1",
+   "genes": "Adora1",
+   "organism": "Rattus norvegicus"
+  },
+  "P25104": {
+   "name": "Type-1 angiotensin II receptor",
+   "genes": "AGTR1",
+   "organism": "Bos taurus"
+  },
+  "P26684": {
+   "name": "Endothelin-1 receptor",
+   "genes": "Ednra",
+   "organism": "Rattus norvegicus"
+  },
+  "P22605": {
+   "name": "Retinoic acid receptor beta",
+   "genes": "Rarb",
+   "organism": "Mus musculus"
+  },
+  "P26281": {
+   "name": "2-amino-4-hydroxy-6-hydroxymethyldihydropteridine pyrophosphokinase",
+   "genes": "folK",
+   "organism": "Escherichia coli (strain K12)"
+  },
+  "P29275": {
+   "name": "Adenosine receptor A2b",
+   "genes": "ADORA2B",
+   "organism": "Homo sapiens"
+  },
+  "P29353": {
+   "name": "SHC-transforming protein 1",
+   "genes": "SHC1",
+   "organism": "Homo sapiens"
+  },
+  "P29371": {
+   "name": "Neuromedin-K receptor",
+   "genes": "TACR3",
+   "organism": "Homo sapiens"
+  },
+  "P30542": {
+   "name": "Adenosine receptor A1",
+   "genes": "ADORA1",
+   "organism": "Homo sapiens"
+  },
+  "P30968": {
+   "name": "Gonadotropin-releasing hormone receptor",
+   "genes": "GNRHR",
+   "organism": "Homo sapiens"
+  },
+  "P31391": {
+   "name": "Somatostatin receptor type 4",
+   "genes": "SSTR4",
+   "organism": "Homo sapiens"
+  },
+  "P31645": {
+   "name": "Sodium-dependent serotonin transporter",
+   "genes": "SLC6A4",
+   "organism": "Homo sapiens"
+  },
+  "P30518": {
+   "name": "Vasopressin V2 receptor",
+   "genes": "AVPR2",
+   "organism": "Homo sapiens"
+  },
+  "P30874": {
+   "name": "Somatostatin receptor type 2",
+   "genes": "SSTR2",
+   "organism": "Homo sapiens"
+  },
+  "P28482": {
+   "name": "Mitogen-activated protein kinase 1",
+   "genes": "MAPK1",
+   "organism": "Homo sapiens"
+  },
+  "P29322": {
+   "name": "Ephrin type-A receptor 8",
+   "genes": "EPHA8",
+   "organism": "Homo sapiens"
+  },
+  "P29376": {
+   "name": "Leukocyte tyrosine kinase receptor",
+   "genes": "LTK",
+   "organism": "Homo sapiens"
+  },
+  "P31152": {
+   "name": "Mitogen-activated protein kinase 4",
+   "genes": "MAPK4",
+   "organism": "Homo sapiens"
+  },
+  "P28702": {
+   "name": "Retinoic acid receptor RXR-beta",
+   "genes": "RXRB",
+   "organism": "Homo sapiens"
+  },
+  "P29274": {
+   "name": "Adenosine receptor A2a",
+   "genes": "ADORA2A",
+   "organism": "Homo sapiens"
+  },
+  "P29317": {
+   "name": "Ephrin type-A receptor 2",
+   "genes": "EPHA2",
+   "organism": "Homo sapiens"
+  },
+  "P30530": {
+   "name": "Tyrosine-protein kinase receptor UFO",
+   "genes": "AXL",
+   "organism": "Homo sapiens"
+  },
+  "P30872": {
+   "name": "Somatostatin receptor type 1",
+   "genes": "SSTR1",
+   "organism": "Homo sapiens"
+  },
+  "P30989": {
+   "name": "Neurotensin receptor type 1",
+   "genes": "NTSR1",
+   "organism": "Homo sapiens"
+  },
+  "P29401": {
+   "name": "Transketolase",
+   "genes": "TKT",
+   "organism": "Homo sapiens"
+  },
+  "P30291": {
+   "name": "Wee1-like protein kinase",
+   "genes": "WEE1",
+   "organism": "Homo sapiens"
+  },
+  "P30405": {
+   "name": "Peptidyl-prolyl cis-trans isomerase F, mitochondrial",
+   "genes": "PPIF",
+   "organism": "Homo sapiens"
+  },
+  "P30411": {
+   "name": "B2 bradykinin receptor",
+   "genes": "BDKRB2",
+   "organism": "Homo sapiens"
+  },
+  "P30536": {
+   "name": "Translocator protein",
+   "genes": "TSPO",
+   "organism": "Homo sapiens"
+  },
+  "P30556": {
+   "name": "Type-1 angiotensin II receptor",
+   "genes": "AGTR1",
+   "organism": "Homo sapiens"
+  },
+  "P30559": {
+   "name": "Oxytocin receptor",
+   "genes": "OXTR",
+   "organism": "Homo sapiens"
+  },
+  "P28476": {
+   "name": "Gamma-aminobutyric acid receptor subunit rho-2",
+   "genes": "GABRR2",
+   "organism": "Homo sapiens"
+  },
+  "P29320": {
+   "name": "Ephrin type-A receptor 3",
+   "genes": "EPHA3",
+   "organism": "Homo sapiens"
+  },
+  "P29350": {
+   "name": "Tyrosine-protein phosphatase non-receptor type 6",
+   "genes": "PTPN6",
+   "organism": "Homo sapiens"
+  },
+  "P28700": {
+   "name": "Retinoic acid receptor RXR-alpha",
+   "genes": "Rxra",
+   "organism": "Mus musculus"
+  },
+  "P28705": {
+   "name": "Retinoic acid receptor RXR-gamma",
+   "genes": "Rxrg",
+   "organism": "Mus musculus"
+  },
+  "P30553": {
+   "name": "Gastrin/cholecystokinin type B receptor",
+   "genes": "Cckbr",
+   "organism": "Rattus norvegicus"
+  },
+  "P28704": {
+   "name": "Retinoic acid receptor RXR-beta",
+   "genes": "Rxrb",
+   "organism": "Mus musculus"
+  },
+  "P28867": {
+   "name": "Protein kinase C delta type",
+   "genes": "Prkcd",
+   "organism": "Mus musculus"
+  },
+  "P30987": {
+   "name": "Thromboxane A2 receptor",
+   "genes": "Tbxa2r",
+   "organism": "Mus musculus"
+  },
+  "P30994": {
+   "name": "5-hydroxytryptamine receptor 2B",
+   "genes": "Htr2b",
+   "organism": "Rattus norvegicus"
+  },
+  "P31390": {
+   "name": "Histamine H1 receptor",
+   "genes": "Hrh1",
+   "organism": "Rattus norvegicus"
+  },
+  "P31652": {
+   "name": "Sodium-dependent serotonin transporter",
+   "genes": "Slc6a4",
+   "organism": "Rattus norvegicus"
+  },
+  "P29276": {
+   "name": "Adenosine receptor A2b",
+   "genes": "Adora2b",
+   "organism": "Rattus norvegicus"
+  },
+  "P30082": {
+   "name": "Glucagon receptor",
+   "genes": "Gcgr",
+   "organism": "Rattus norvegicus"
+  },
+  "P30560": {
+   "name": "Vasopressin V1a receptor",
+   "genes": "Avpr1a",
+   "organism": "Rattus norvegicus"
+  },
+  "P28646": {
+   "name": "Somatostatin receptor type 1",
+   "genes": "Sstr1",
+   "organism": "Rattus norvegicus"
+  },
+  "P30543": {
+   "name": "Adenosine receptor A2a",
+   "genes": "Adora2a",
+   "organism": "Rattus norvegicus"
+  },
+  "P30561": {
+   "name": "Aryl hydrocarbon receptor",
+   "genes": "Ahr",
+   "organism": "Mus musculus"
+  },
+  "P31550": {
+   "name": "Thiamine-binding periplasmic protein",
+   "genes": "thiB",
+   "organism": "Escherichia coli (strain K12)"
+  },
+  "P30680": {
+   "name": "Somatostatin receptor type 2",
+   "genes": "Sstr2",
+   "organism": "Rattus norvegicus"
+  },
+  "P31389": {
+   "name": "Histamine H1 receptor",
+   "genes": "HRH1",
+   "organism": "Cavia porcellus"
+  },
+  "P30969": {
+   "name": "Gonadotropin-releasing hormone receptor",
+   "genes": "Gnrhr",
+   "organism": "Rattus norvegicus"
+  },
+  "P30547": {
+   "name": "Substance-P receptor",
+   "genes": "TACR1",
+   "organism": "Cavia porcellus"
+  },
+  "P30098": {
+   "name": "Neuromedin-K receptor",
+   "genes": "TACR3",
+   "organism": "Cavia porcellus"
+  },
+  "P32239": {
+   "name": "Gastrin/cholecystokinin type B receptor",
+   "genes": "CCKBR",
+   "organism": "Homo sapiens"
+  },
+  "P33981": {
+   "name": "Dual specificity protein kinase TTK",
+   "genes": "TTK",
+   "organism": "Homo sapiens"
+  },
+  "P34995": {
+   "name": "Prostaglandin E2 receptor EP1 subtype",
+   "genes": "PTGER1",
+   "organism": "Homo sapiens"
+  },
+  "P37023": {
+   "name": "Activin receptor type-1-like",
+   "genes": "ACVRL1",
+   "organism": "Homo sapiens"
+  },
+  "P31939": {
+   "name": "Bifunctional purine biosynthesis protein ATIC",
+   "genes": "ATIC",
+   "organism": "Homo sapiens"
+  },
+  "P31946": {
+   "name": "14-3-3 protein beta/alpha",
+   "genes": "YWHAB",
+   "organism": "Homo sapiens"
+  },
+  "P35218": {
+   "name": "Carbonic anhydrase 5A, mitochondrial",
+   "genes": "CA5A",
+   "organism": "Homo sapiens"
+  },
+  "P35346": {
+   "name": "Somatostatin receptor type 5",
+   "genes": "SSTR5",
+   "organism": "Homo sapiens"
+  },
+  "P35354": {
+   "name": "Prostaglandin G/H synthase 2",
+   "genes": "PTGS2",
+   "organism": "Homo sapiens"
+  },
+  "P35790": {
+   "name": "Choline kinase alpha",
+   "genes": "CHKA",
+   "organism": "Homo sapiens"
+  },
+  "P36544": {
+   "name": "Neuronal acetylcholine receptor subunit alpha-7",
+   "genes": "CHRNA7",
+   "organism": "Homo sapiens"
+  },
+  "P37288": {
+   "name": "Vasopressin V1a receptor",
+   "genes": "AVPR1A",
+   "organism": "Homo sapiens"
+  },
+  "P32745": {
+   "name": "Somatostatin receptor type 3",
+   "genes": "SSTR3",
+   "organism": "Homo sapiens"
+  },
+  "P34972": {
+   "name": "Cannabinoid receptor 2",
+   "genes": "CNR2",
+   "organism": "Homo sapiens"
+  },
+  "P35367": {
+   "name": "Histamine H1 receptor",
+   "genes": "HRH1",
+   "organism": "Homo sapiens"
+  },
+  "P36639": {
+   "name": "Oxidized purine nucleoside triphosphate hydrolase",
+   "genes": "NUDT1",
+   "organism": "Homo sapiens"
+  },
+  "P37173": {
+   "name": "TGF-beta receptor type-2",
+   "genes": "TGFBR2",
+   "organism": "Homo sapiens"
+  },
+  "P37231": {
+   "name": "Peroxisome proliferator-activated receptor gamma",
+   "genes": "PPARG",
+   "organism": "Homo sapiens"
+  },
+  "P38919": {
+   "name": "Eukaryotic initiation factor 4A-III",
+   "genes": "EIF4A3",
+   "organism": "Homo sapiens"
+  },
+  "P31751": {
+   "name": "RAC-beta serine/threonine-protein kinase",
+   "genes": "AKT2",
+   "organism": "Homo sapiens"
+  },
+  "P31947": {
+   "name": "14-3-3 protein sigma",
+   "genes": "SFN",
+   "organism": "Homo sapiens"
+  },
+  "P32238": {
+   "name": "Cholecystokinin receptor type A",
+   "genes": "CCKAR",
+   "organism": "Homo sapiens"
+  },
+  "P32245": {
+   "name": "Melanocortin receptor 4",
+   "genes": "MC4R",
+   "organism": "Homo sapiens"
+  },
+  "P35222": {
+   "name": "Catenin beta-1",
+   "genes": "CTNNB1",
+   "organism": "Homo sapiens"
+  },
+  "P35368": {
+   "name": "Alpha-1B adrenergic receptor",
+   "genes": "ADRA1B",
+   "organism": "Homo sapiens"
+  },
+  "P36507": {
+   "name": "Dual specificity mitogen-activated protein kinase kinase 2",
+   "genes": "MAP2K2",
+   "organism": "Homo sapiens"
+  },
+  "P36894": {
+   "name": "Bone morphogenetic protein receptor type-1A",
+   "genes": "BMPR1A",
+   "organism": "Homo sapiens"
+  },
+  "P32298": {
+   "name": "G protein-coupled receptor kinase 4",
+   "genes": "GRK4",
+   "organism": "Homo sapiens"
+  },
+  "P36888": {
+   "name": "Receptor-type tyrosine-protein kinase FLT3",
+   "genes": "FLT3",
+   "organism": "Homo sapiens"
+  },
+  "P31749": {
+   "name": "RAC-alpha serine/threonine-protein kinase",
+   "genes": "AKT1",
+   "organism": "Homo sapiens"
+  },
+  "P34896": {
+   "name": "Serine hydroxymethyltransferase, cytosolic",
+   "genes": "SHMT1",
+   "organism": "Homo sapiens"
+  },
+  "P36896": {
+   "name": "Activin receptor type-1B",
+   "genes": "ACVR1B",
+   "organism": "Homo sapiens"
+  },
+  "P34969": {
+   "name": "5-hydroxytryptamine receptor 7",
+   "genes": "HTR7",
+   "organism": "Homo sapiens"
+  },
+  "P34998": {
+   "name": "Corticotropin-releasing hormone receptor 1",
+   "genes": "CRHR1",
+   "organism": "Homo sapiens"
+  },
+  "P35348": {
+   "name": "Alpha-1A adrenergic receptor",
+   "genes": "ADRA1A",
+   "organism": "Homo sapiens"
+  },
+  "P35372": {
+   "name": "Mu-type opioid receptor",
+   "genes": "OPRM1",
+   "organism": "Homo sapiens"
+  },
+  "P34978": {
+   "name": "Thromboxane A2 receptor",
+   "genes": "Tbxa2r",
+   "organism": "Rattus norvegicus"
+  },
+  "P35351": {
+   "name": "Type-2 angiotensin II receptor",
+   "genes": "Agtr2",
+   "organism": "Rattus norvegicus"
+  },
+  "P34971": {
+   "name": "Beta-1 adrenergic receptor",
+   "genes": "Adrb1",
+   "organism": "Mus musculus"
+  },
+  "P35563": {
+   "name": "5-hydroxytryptamine receptor 3A",
+   "genes": "Htr3a",
+   "organism": "Rattus norvegicus"
+  },
+  "P32300": {
+   "name": "Delta-type opioid receptor",
+   "genes": "Oprd1",
+   "organism": "Mus musculus"
+  },
+  "P35370": {
+   "name": "Nociceptin receptor",
+   "genes": "Oprl1",
+   "organism": "Rattus norvegicus"
+  },
+  "P35375": {
+   "name": "Prostaglandin E2 receptor EP1 subtype",
+   "genes": "Ptger1",
+   "organism": "Mus musculus"
+  },
+  "P33033": {
+   "name": "Melanocortin receptor 3",
+   "genes": "Mc3r",
+   "organism": "Mus musculus"
+  },
+  "P37136": {
+   "name": "Acetylcholinesterase",
+   "genes": "Ache",
+   "organism": "Rattus norvegicus"
+  },
+  "P35377": {
+   "name": "Nociceptin receptor",
+   "genes": "Oprl1",
+   "organism": "Mus musculus"
+  },
+  "P33535": {
+   "name": "Mu-type opioid receptor",
+   "genes": "Oprm1",
+   "organism": "Rattus norvegicus"
+  },
+  "P35439": {
+   "name": "Glutamate receptor ionotropic, NMDA 1",
+   "genes": "Grin1",
+   "organism": "Rattus norvegicus"
+  },
+  "P32307": {
+   "name": "Vasopressin V2 receptor",
+   "genes": "AVPR2",
+   "organism": "Sus scrofa"
+  },
+  "P34976": {
+   "name": "Type-1 angiotensin II receptor",
+   "genes": "AGTR1",
+   "organism": "Oryctolagus cuniculus"
+  },
+  "P41145": {
+   "name": "Kappa-type opioid receptor",
+   "genes": "OPRK1",
+   "organism": "Homo sapiens"
+  },
+  "P41146": {
+   "name": "Nociceptin receptor",
+   "genes": "OPRL1",
+   "organism": "Homo sapiens"
+  },
+  "P41240": {
+   "name": "Tyrosine-protein kinase CSK",
+   "genes": "CSK",
+   "organism": "Homo sapiens"
+  },
+  "P41968": {
+   "name": "Melanocortin receptor 3",
+   "genes": "MC3R",
+   "organism": "Homo sapiens"
+  },
+  "P42680": {
+   "name": "Tyrosine-protein kinase Tec",
+   "genes": "TEC",
+   "organism": "Homo sapiens"
+  },
+  "P42685": {
+   "name": "Tyrosine-protein kinase FRK",
+   "genes": "FRK",
+   "organism": "Homo sapiens"
+  },
+  "P45973": {
+   "name": "Chromobox protein homolog 5",
+   "genes": "CBX5",
+   "organism": "Homo sapiens"
+  },
+  "P46098": {
+   "name": "5-hydroxytryptamine receptor 3A",
+   "genes": "HTR3A",
+   "organism": "Homo sapiens"
+  },
+  "P47211": {
+   "name": "Galanin receptor type 1",
+   "genes": "GALR1",
+   "organism": "Homo sapiens"
+  },
+  "P47712": {
+   "name": "Cytosolic phospholipase A2",
+   "genes": "PLA2G4A",
+   "organism": "Homo sapiens"
+  },
+  "P39900": {
+   "name": "Macrophage metalloelastase",
+   "genes": "MMP12",
+   "organism": "Homo sapiens"
+  },
+  "P41143": {
+   "name": "Delta-type opioid receptor",
+   "genes": "OPRD1",
+   "organism": "Homo sapiens"
+  },
+  "P41743": {
+   "name": "Protein kinase C iota type",
+   "genes": "PRKCI",
+   "organism": "Homo sapiens"
+  },
+  "P43166": {
+   "name": "Carbonic anhydrase 7",
+   "genes": "CA7",
+   "organism": "Homo sapiens"
+  },
+  "P43405": {
+   "name": "Tyrosine-protein kinase SYK",
+   "genes": "SYK",
+   "organism": "Homo sapiens"
+  },
+  "P46734": {
+   "name": "Dual specificity mitogen-activated protein kinase kinase 3",
+   "genes": "MAP2K3",
+   "organism": "Homo sapiens"
+  },
+  "P40261": {
+   "name": "Nicotinamide N-methyltransferase",
+   "genes": "NNMT",
+   "organism": "Homo sapiens"
+  },
+  "P41182": {
+   "name": "B-cell lymphoma 6 protein",
+   "genes": "BCL6",
+   "organism": "Homo sapiens"
+  },
+  "P41586": {
+   "name": "Pituitary adenylate cyclase-activating polypeptide type I receptor",
+   "genes": "ADCYAP1R1",
+   "organism": "Homo sapiens"
+  },
+  "P41597": {
+   "name": "C-C chemokine receptor type 2",
+   "genes": "CCR2",
+   "organism": "Homo sapiens"
+  },
+  "P42226": {
+   "name": "Signal transducer and activator of transcription 6",
+   "genes": "STAT6",
+   "organism": "Homo sapiens"
+  },
+  "P42229": {
+   "name": "Signal transducer and activator of transcription 5A",
+   "genes": "STAT5A",
+   "organism": "Homo sapiens"
+  },
+  "P42681": {
+   "name": "Tyrosine-protein kinase TXK",
+   "genes": "TXK",
+   "organism": "Homo sapiens"
+  },
+  "P43490": {
+   "name": "Nicotinamide phosphoribosyltransferase",
+   "genes": "NAMPT",
+   "organism": "Homo sapiens"
+  },
+  "P45880": {
+   "name": "Non-selective voltage-gated ion channel VDAC2",
+   "genes": "VDAC2",
+   "organism": "Homo sapiens"
+  },
+  "P45985": {
+   "name": "Dual specificity mitogen-activated protein kinase kinase 4",
+   "genes": "MAP2K4",
+   "organism": "Homo sapiens"
+  },
+  "P46663": {
+   "name": "B1 bradykinin receptor",
+   "genes": "BDKRB1",
+   "organism": "Homo sapiens"
+  },
+  "P40337": {
+   "name": "von Hippel-Lindau disease tumor suppressor",
+   "genes": "VHL",
+   "organism": "Homo sapiens"
+  },
+  "P43220": {
+   "name": "Glucagon-like peptide 1 receptor",
+   "genes": "GLP1R",
+   "organism": "Homo sapiens"
+  },
+  "P42679": {
+   "name": "Megakaryocyte-associated tyrosine-protein kinase",
+   "genes": "MATK",
+   "organism": "Homo sapiens"
+  },
+  "P42224": {
+   "name": "Signal transducer and activator of transcription 1-alpha/beta",
+   "genes": "STAT1",
+   "organism": "Homo sapiens"
+  },
+  "P45984": {
+   "name": "Mitogen-activated protein kinase 9",
+   "genes": "MAPK9",
+   "organism": "Homo sapiens"
+  },
+  "P40763": {
+   "name": "Signal transducer and activator of transcription 3",
+   "genes": "STAT3",
+   "organism": "Homo sapiens"
+  },
+  "P42262": {
+   "name": "Glutamate receptor 2",
+   "genes": "GRIA2",
+   "organism": "Homo sapiens"
+  },
+  "P43403": {
+   "name": "Tyrosine-protein kinase ZAP-70",
+   "genes": "ZAP70",
+   "organism": "Homo sapiens"
+  },
+  "P45983": {
+   "name": "Mitogen-activated protein kinase 8",
+   "genes": "MAPK8",
+   "organism": "Homo sapiens"
+  },
+  "P43144": {
+   "name": "Neuronal acetylcholine receptor subunit alpha-9",
+   "genes": "Chrna9",
+   "organism": "Rattus norvegicus"
+  },
+  "P47824": {
+   "name": "P2X purinoceptor 1",
+   "genes": "P2rx1",
+   "organism": "Rattus norvegicus"
+  },
+  "P47811": {
+   "name": "Mitogen-activated protein kinase 14",
+   "genes": "Mapk14",
+   "organism": "Mus musculus"
+  },
+  "P42260": {
+   "name": "Glutamate receptor ionotropic, kainate 2",
+   "genes": "Grik2",
+   "organism": "Rattus norvegicus"
+  },
+  "P43140": {
+   "name": "Alpha-1A adrenergic receptor",
+   "genes": "Adra1a",
+   "organism": "Rattus norvegicus"
+  },
+  "P42227": {
+   "name": "Signal transducer and activator of transcription 3",
+   "genes": "Stat3",
+   "organism": "Mus musculus"
+  },
+  "P41148": {
+   "name": "Endoplasmin",
+   "genes": "HSP90B1",
+   "organism": "Canis lupus familiaris"
+  },
+  "P43116": {
+   "name": "Prostaglandin E2 receptor EP2 subtype",
+   "genes": "PTGER2",
+   "organism": "Homo sapiens"
+  },
+  "P41144": {
+   "name": "Kappa-type opioid receptor",
+   "genes": "OPRK1",
+   "organism": "Cavia porcellus"
+  },
+  "P47747": {
+   "name": "Histamine H2 receptor",
+   "genes": "HRH2",
+   "organism": "Cavia porcellus"
+  },
+  "P42535": {
+   "name": "Pentachlorophenol 4-monooxygenase",
+   "genes": "pcpB",
+   "organism": "Sphingobium chlorophenolicum"
+  },
+  "P47748": {
+   "name": "Nociceptin receptor",
+   "genes": "OPRL1",
+   "organism": "Cavia porcellus"
+  },
+  "P45040": {
+   "name": "Cysteine synthase",
+   "genes": "cysK",
+   "organism": "Haemophilus influenzae (strain ATCC 51907 / DSM 11121 / KW20 / Rd)"
+  },
+  "P47205": {
+   "name": "UDP-3-O-acyl-N-acetylglucosamine deacetylase",
+   "genes": "lpxC",
+   "organism": "Pseudomonas aeruginosa (strain ATCC 15692 / DSM 22644 / CIP 104116 / JCM 14847 / LMG 12228 / 1C / PRS 101 / PAO1)"
+  },
+  "P47900": {
+   "name": "P2Y purinoceptor 1",
+   "genes": "P2RY1",
+   "organism": "Homo sapiens"
+  },
+  "P48547": {
+   "name": "Voltage-gated potassium channel KCNC1",
+   "genes": "KCNC1",
+   "organism": "Homo sapiens"
+  },
+  "P48730": {
+   "name": "Casein kinase I isoform delta",
+   "genes": "CSNK1D",
+   "organism": "Homo sapiens"
+  },
+  "P49137": {
+   "name": "MAP kinase-activated protein kinase 2",
+   "genes": "MAPKAPK2",
+   "organism": "Homo sapiens"
+  },
+  "P49761": {
+   "name": "Dual specificity protein kinase CLK3",
+   "genes": "CLK3",
+   "organism": "Homo sapiens"
+  },
+  "P51617": {
+   "name": "Interleukin-1 receptor-associated kinase 1",
+   "genes": "IRAK1",
+   "organism": "Homo sapiens"
+  },
+  "P51813": {
+   "name": "Cytoplasmic tyrosine-protein kinase BMX",
+   "genes": "BMX",
+   "organism": "Homo sapiens"
+  },
+  "P51817": {
+   "name": "cAMP-dependent protein kinase catalytic subunit PRKX",
+   "genes": "PRKX",
+   "organism": "Homo sapiens"
+  },
+  "P49286": {
+   "name": "Melatonin receptor type 1B",
+   "genes": "MTNR1B",
+   "organism": "Homo sapiens"
+  },
+  "P50613": {
+   "name": "Cyclin-dependent kinase 7",
+   "genes": "CDK7",
+   "organism": "Homo sapiens"
+  },
+  "P51449": {
+   "name": "Nuclear receptor ROR-gamma",
+   "genes": "RORC",
+   "organism": "Homo sapiens"
+  },
+  "P51671": {
+   "name": "Eotaxin",
+   "genes": "CCL11",
+   "organism": "Homo sapiens"
+  },
+  "P53779": {
+   "name": "Mitogen-activated protein kinase 10",
+   "genes": "MAPK10",
+   "organism": "Homo sapiens"
+  },
+  "P47929": {
+   "name": "Galectin-7",
+   "genes": "LGALS7, LGALS7B",
+   "organism": "Homo sapiens"
+  },
+  "P48443": {
+   "name": "Retinoic acid receptor RXR-gamma",
+   "genes": "RXRG",
+   "organism": "Homo sapiens"
+  },
+  "P50750": {
+   "name": "Cyclin-dependent kinase 9",
+   "genes": "CDK9",
+   "organism": "Homo sapiens"
+  },
+  "P51812": {
+   "name": "Ribosomal protein S6 kinase alpha-3",
+   "genes": "RPS6KA3",
+   "organism": "Homo sapiens"
+  },
+  "P52564": {
+   "name": "Dual specificity mitogen-activated protein kinase kinase 6",
+   "genes": "MAP2K6",
+   "organism": "Homo sapiens"
+  },
+  "P53041": {
+   "name": "Serine/threonine-protein phosphatase 5",
+   "genes": "PPP5C",
+   "organism": "Homo sapiens"
+  },
+  "P49763": {
+   "name": "Placenta growth factor",
+   "genes": "PGF",
+   "organism": "Homo sapiens"
+  },
+  "P50053": {
+   "name": "Ketohexokinase",
+   "genes": "KHK",
+   "organism": "Homo sapiens"
+  },
+  "P53350": {
+   "name": "Serine/threonine-protein kinase PLK1",
+   "genes": "PLK1",
+   "organism": "Homo sapiens"
+  },
+  "P47901": {
+   "name": "Vasopressin V1b receptor",
+   "genes": "AVPR1B",
+   "organism": "Homo sapiens"
+  },
+  "P49146": {
+   "name": "Neuropeptide Y receptor type 2",
+   "genes": "NPY2R",
+   "organism": "Homo sapiens"
+  },
+  "P49674": {
+   "name": "Casein kinase I isoform epsilon",
+   "genes": "CSNK1E",
+   "organism": "Homo sapiens"
+  },
+  "P49682": {
+   "name": "C-X-C chemokine receptor type 3",
+   "genes": "CXCR3",
+   "organism": "Homo sapiens"
+  },
+  "P49840": {
+   "name": "Glycogen synthase kinase-3 alpha",
+   "genes": "GSK3A",
+   "organism": "Homo sapiens"
+  },
+  "P49841": {
+   "name": "Glycogen synthase kinase-3 beta",
+   "genes": "GSK3B",
+   "organism": "Homo sapiens"
+  },
+  "P51178": {
+   "name": "1-phosphatidylinositol 4,5-bisphosphate phosphodiesterase delta-1",
+   "genes": "PLCD1",
+   "organism": "Homo sapiens"
+  },
+  "P51451": {
+   "name": "Tyrosine-protein kinase Blk",
+   "genes": "BLK",
+   "organism": "Homo sapiens"
+  },
+  "P51681": {
+   "name": "C-C chemokine receptor type 5",
+   "genes": "CCR5",
+   "organism": "Homo sapiens"
+  },
+  "P51692": {
+   "name": "Signal transducer and activator of transcription 5B",
+   "genes": "STAT5B",
+   "organism": "Homo sapiens"
+  },
+  "P53634": {
+   "name": "Dipeptidyl peptidase 1",
+   "genes": "CTSC",
+   "organism": "Homo sapiens"
+  },
+  "P53667": {
+   "name": "LIM domain kinase 1",
+   "genes": "LIMK1",
+   "organism": "Homo sapiens"
+  },
+  "P51956": {
+   "name": "Serine/threonine-protein kinase Nek3",
+   "genes": "NEK3",
+   "organism": "Homo sapiens"
+  },
+  "P48729": {
+   "name": "Casein kinase I isoform alpha",
+   "genes": "CSNK1A1",
+   "organism": "Homo sapiens"
+  },
+  "P49760": {
+   "name": "Dual specificity protein kinase CLK2",
+   "genes": "CLK2",
+   "organism": "Homo sapiens"
+  },
+  "P51957": {
+   "name": "Serine/threonine-protein kinase Nek4",
+   "genes": "NEK4",
+   "organism": "Homo sapiens"
+  },
+  "P51955": {
+   "name": "Serine/threonine-protein kinase Nek2",
+   "genes": "NEK2",
+   "organism": "Homo sapiens"
+  },
+  "P53671": {
+   "name": "LIM domain kinase 2",
+   "genes": "LIMK2",
+   "organism": "Homo sapiens"
+  },
+  "P53778": {
+   "name": "Mitogen-activated protein kinase 12",
+   "genes": "MAPK12",
+   "organism": "Homo sapiens"
+  },
+  "P49759": {
+   "name": "Dual specificity protein kinase CLK1",
+   "genes": "CLK1",
+   "organism": "Homo sapiens"
+  },
+  "P48061": {
+   "name": "Stromal cell-derived factor 1",
+   "genes": "CXCL12",
+   "organism": "Homo sapiens"
+  },
+  "P48044": {
+   "name": "Vasopressin V2 receptor",
+   "genes": "AVPR2",
+   "organism": "Bos taurus"
+  },
+  "P49684": {
+   "name": "Urotensin-2 receptor",
+   "genes": "Uts2r",
+   "organism": "Rattus norvegicus"
+  },
+  "P51141": {
+   "name": "Segment polarity protein dishevelled homolog DVL-1",
+   "genes": "Dvl1",
+   "organism": "Mus musculus"
+  },
+  "P51682": {
+   "name": "C-C chemokine receptor type 5",
+   "genes": "Ccr5",
+   "organism": "Mus musculus"
+  },
+  "P49764": {
+   "name": "Placenta growth factor",
+   "genes": "Pgf",
+   "organism": "Mus musculus"
+  },
+  "P50129": {
+   "name": "5-hydroxytryptamine receptor 2A",
+   "genes": "HTR2A",
+   "organism": "Sus scrofa"
+  },
+  "P51144": {
+   "name": "Substance-K receptor",
+   "genes": "TACR2",
+   "organism": "Mesocricetus auratus"
+  },
+  "P55263": {
+   "name": "Adenosine kinase",
+   "genes": "ADK",
+   "organism": "Homo sapiens"
+  },
+  "P63104": {
+   "name": "14-3-3 protein zeta/delta",
+   "genes": "YWHAZ",
+   "organism": "Homo sapiens"
+  },
+  "P83916": {
+   "name": "Chromobox protein homolog 1",
+   "genes": "CBX1",
+   "organism": "Homo sapiens"
+  },
+  "P56817": {
+   "name": "Beta-secretase 1",
+   "genes": "BACE1",
+   "organism": "Homo sapiens"
+  },
+  "P57059": {
+   "name": "Serine/threonine-protein kinase SIK1",
+   "genes": "SIK1",
+   "organism": "Homo sapiens"
+  },
+  "P61077": {
+   "name": "Ubiquitin-conjugating enzyme E2 D3",
+   "genes": "UBE2D3",
+   "organism": "Homo sapiens"
+  },
+  "P62942": {
+   "name": "Peptidyl-prolyl cis-trans isomerase FKBP1A",
+   "genes": "FKBP1A",
+   "organism": "Homo sapiens"
+  },
+  "P54760": {
+   "name": "Ephrin type-B receptor 4",
+   "genes": "EPHB4",
+   "organism": "Homo sapiens"
+  },
+  "P54762": {
+   "name": "Ephrin type-B receptor 1",
+   "genes": "EPHB1",
+   "organism": "Homo sapiens"
+  },
+  "P61964": {
+   "name": "WD repeat-containing protein 5",
+   "genes": "WDR5",
+   "organism": "Homo sapiens"
+  },
+  "P68104": {
+   "name": "Elongation factor 1-alpha 1",
+   "genes": "EEF1A1",
+   "organism": "Homo sapiens"
+  },
+  "P78368": {
+   "name": "Casein kinase I isoform gamma-2",
+   "genes": "CSNK1G2",
+   "organism": "Homo sapiens"
+  },
+  "P80370": {
+   "name": "Protein delta homolog 1",
+   "genes": "DLK1",
+   "organism": "Homo sapiens"
+  },
+  "P84077": {
+   "name": "ADP-ribosylation factor 1",
+   "genes": "ARF1",
+   "organism": "Homo sapiens"
+  },
+  "P54646": {
+   "name": "5'-AMP-activated protein kinase catalytic subunit alpha-2",
+   "genes": "PRKAA2",
+   "organism": "Homo sapiens"
+  },
+  "P54753": {
+   "name": "Ephrin type-B receptor 3",
+   "genes": "EPHB3",
+   "organism": "Homo sapiens"
+  },
+  "P62834": {
+   "name": "Ras-related protein Rap-1A",
+   "genes": "RAP1A",
+   "organism": "Homo sapiens"
+  },
+  "P62937": {
+   "name": "Peptidyl-prolyl cis-trans isomerase A",
+   "genes": "PPIA",
+   "organism": "Homo sapiens"
+  },
+  "P62993": {
+   "name": "Growth factor receptor-bound protein 2",
+   "genes": "GRB2",
+   "organism": "Homo sapiens"
+  },
+  "P54764": {
+   "name": "Ephrin type-A receptor 4",
+   "genes": "EPHA4",
+   "organism": "Homo sapiens"
+  },
+  "P55212": {
+   "name": "Caspase-6",
+   "genes": "CASP6",
+   "organism": "Homo sapiens"
+  },
+  "P55899": {
+   "name": "IgG receptor FcRn large subunit p51",
+   "genes": "FCGRT",
+   "organism": "Homo sapiens"
+  },
+  "P56704": {
+   "name": "Protein Wnt-3a",
+   "genes": "WNT3A",
+   "organism": "Homo sapiens"
+  },
+  "P57078": {
+   "name": "Receptor-interacting serine/threonine-protein kinase 4",
+   "genes": "RIPK4",
+   "organism": "Homo sapiens"
+  },
+  "P61586": {
+   "name": "Transforming protein RhoA",
+   "genes": "RHOA",
+   "organism": "Homo sapiens"
+  },
+  "P78362": {
+   "name": "SRSF protein kinase 2",
+   "genes": "SRPK2",
+   "organism": "Homo sapiens"
+  },
+  "P78356": {
+   "name": "Phosphatidylinositol 5-phosphate 4-kinase type-2 beta",
+   "genes": "PIP4K2B",
+   "organism": "Homo sapiens"
+  },
+  "P55055": {
+   "name": "Oxysterols receptor LXR-beta",
+   "genes": "NR1H2",
+   "organism": "Homo sapiens"
+  },
+  "P68400": {
+   "name": "Casein kinase II subunit alpha",
+   "genes": "CSNK2A1",
+   "organism": "Homo sapiens"
+  },
+  "P62157": {
+   "name": "Calmodulin",
+   "genes": "CALM",
+   "organism": "Bos taurus"
+  },
+  "P63085": {
+   "name": "Mitogen-activated protein kinase 1",
+   "genes": "Mapk1",
+   "organism": "Mus musculus"
+  },
+  "P68370": {
+   "name": "Tubulin alpha-1A chain",
+   "genes": "Tuba1a",
+   "organism": "Rattus norvegicus"
+  },
+  "P62959": {
+   "name": "Adenosine 5'-monophosphoramidase HINT1",
+   "genes": "Hint1",
+   "organism": "Rattus norvegicus"
+  },
+  "P70605": {
+   "name": "Small conductance calcium-activated potassium channel protein 3",
+   "genes": "Kcnn3",
+   "organism": "Rattus norvegicus"
+  },
+  "P97287": {
+   "name": "Induced myeloid leukemia cell differentiation protein Mcl-1 homolog",
+   "genes": "Mcl1",
+   "organism": "Mus musculus"
+  },
+  "P97583": {
+   "name": "B1 bradykinin receptor",
+   "genes": "Bdkrb1",
+   "organism": "Rattus norvegicus"
+  },
+  "P79350": {
+   "name": "Mu-type opioid receptor",
+   "genes": "OPRM1",
+   "organism": "Bos taurus"
+  },
+  "P56450": {
+   "name": "Melanocortin receptor 4",
+   "genes": "Mc4r",
+   "organism": "Mus musculus"
+  },
+  "P70536": {
+   "name": "Oxytocin receptor",
+   "genes": "Oxtr",
+   "organism": "Rattus norvegicus"
+  },
+  "P77173": {
+   "name": "Cell division protein ZipA",
+   "genes": "zipA",
+   "organism": "Escherichia coli (strain K12)"
+  },
+  "P58154": {
+   "name": "Acetylcholine-binding protein",
+   "genes": "",
+   "organism": "Lymnaea stagnalis"
+  },
+  "P61075": {
+   "name": "Cyclin-dependent kinase 2 homolog",
+   "genes": "CRK2",
+   "organism": "Plasmodium falciparum (isolate 3D7)"
+  },
+  "P54833": {
+   "name": "Beta-2 adrenergic receptor",
+   "genes": "ADRB2",
+   "organism": "Canis lupus familiaris"
+  },
+  "P97266": {
+   "name": "Mu-type opioid receptor",
+   "genes": "OPRM1",
+   "organism": "Cavia porcellus"
+  },
+  "P57058": {
+   "name": "Hormonally up-regulated neu tumor-associated kinase",
+   "genes": "HUNK",
+   "organism": "Homo sapiens"
+  },
+  "P97696": {
+   "name": "Cytohesin-3",
+   "genes": "Cyth3",
+   "organism": "Rattus norvegicus"
+  },
+  "P62965": {
+   "name": "Cellular retinoic acid-binding protein 1",
+   "genes": "Crabp1",
+   "organism": "Mus musculus"
+  },
+  "P79400": {
+   "name": "5-hydroxytryptamine receptor 1D",
+   "genes": "HTR1D",
+   "organism": "Sus scrofa"
+  },
+  "P79218": {
+   "name": "Substance-K receptor",
+   "genes": "TACR2",
+   "organism": "Oryctolagus cuniculus"
+  },
+  "P56068": {
+   "name": "Glutamate racemase",
+   "genes": "murI",
+   "organism": "Helicobacter pylori (strain ATCC 700392 / 26695)"
+  },
+  "Q00537": {
+   "name": "Cyclin-dependent kinase 17",
+   "genes": "CDK17",
+   "organism": "Homo sapiens"
+  },
+  "Q00535": {
+   "name": "Cyclin-dependent kinase 5",
+   "genes": "CDK5",
+   "organism": "Homo sapiens"
+  },
+  "Q00536": {
+   "name": "Cyclin-dependent kinase 16",
+   "genes": "CDK16",
+   "organism": "Homo sapiens"
+  },
+  "Q02156": {
+   "name": "Protein kinase C epsilon type",
+   "genes": "PRKCE",
+   "organism": "Homo sapiens"
+  },
+  "Q02750": {
+   "name": "Dual specificity mitogen-activated protein kinase kinase 1",
+   "genes": "MAP2K1",
+   "organism": "Homo sapiens"
+  },
+  "P98170": {
+   "name": "E3 ubiquitin-protein ligase XIAP",
+   "genes": "XIAP",
+   "organism": "Homo sapiens"
+  },
+  "Q01726": {
+   "name": "Melanocyte-stimulating hormone receptor",
+   "genes": "MC1R",
+   "organism": "Homo sapiens"
+  },
+  "Q05639": {
+   "name": "Elongation factor 1-alpha 2",
+   "genes": "EEF1A2",
+   "organism": "Homo sapiens"
+  },
+  "Q00526": {
+   "name": "Cyclin-dependent kinase 3",
+   "genes": "CDK3",
+   "organism": "Homo sapiens"
+  },
+  "Q01469": {
+   "name": "Fatty acid-binding protein 5",
+   "genes": "FABP5",
+   "organism": "Homo sapiens"
+  },
+  "Q03135": {
+   "name": "Caveolin-1",
+   "genes": "CAV1",
+   "organism": "Homo sapiens"
+  },
+  "Q04759": {
+   "name": "Protein kinase C theta type",
+   "genes": "PRKCQ",
+   "organism": "Homo sapiens"
+  },
+  "Q04771": {
+   "name": "Activin receptor type-1",
+   "genes": "ACVR1",
+   "organism": "Homo sapiens"
+  },
+  "Q04917": {
+   "name": "14-3-3 protein eta",
+   "genes": "YWHAH",
+   "organism": "Homo sapiens"
+  },
+  "Q01959": {
+   "name": "Sodium-dependent dopamine transporter",
+   "genes": "SLC6A3",
+   "organism": "Homo sapiens"
+  },
+  "Q02779": {
+   "name": "Mitogen-activated protein kinase kinase kinase 10",
+   "genes": "MAP3K10",
+   "organism": "Homo sapiens"
+  },
+  "Q02790": {
+   "name": "Peptidyl-prolyl cis-trans isomerase FKBP4",
+   "genes": "FKBP4",
+   "organism": "Homo sapiens"
+  },
+  "Q03181": {
+   "name": "Peroxisome proliferator-activated receptor delta",
+   "genes": "PPARD",
+   "organism": "Homo sapiens"
+  },
+  "Q03431": {
+   "name": "Parathyroid hormone/parathyroid hormone-related peptide receptor",
+   "genes": "PTH1R",
+   "organism": "Homo sapiens"
+  },
+  "Q05655": {
+   "name": "Protein kinase C delta type",
+   "genes": "PRKCD",
+   "organism": "Homo sapiens"
+  },
+  "Q04609": {
+   "name": "Glutamate carboxypeptidase 2",
+   "genes": "FOLH1",
+   "organism": "Homo sapiens"
+  },
+  "Q05586": {
+   "name": "Glutamate receptor ionotropic, NMDA 1",
+   "genes": "GRIN1",
+   "organism": "Homo sapiens"
+  },
+  "Q01062": {
+   "name": "cGMP-dependent 3',5'-cyclic phosphodiesterase",
+   "genes": "Pde2a",
+   "organism": "Rattus norvegicus"
+  },
+  "Q00788": {
+   "name": "Vasopressin V2 receptor",
+   "genes": "Avpr2",
+   "organism": "Rattus norvegicus"
+  },
+  "Q01827": {
+   "name": "Synaptic vesicular amine transporter",
+   "genes": "Slc18a2",
+   "organism": "Rattus norvegicus"
+  },
+  "Q00194": {
+   "name": "Cyclic nucleotide-gated channel alpha-1",
+   "genes": "CNGA1",
+   "organism": "Bos taurus"
+  },
+  "P9WGR1": {
+   "name": "Enoyl-[acyl-carrier-protein] reductase [NADH]",
+   "genes": "inhA",
+   "organism": "Mycobacterium tuberculosis (strain ATCC 25618 / H37Rv)"
+  },
+  "P9WPP7": {
+   "name": "Mycocyclosin synthase",
+   "genes": "cyp121",
+   "organism": "Mycobacterium tuberculosis (strain ATCC 25618 / H37Rv)"
+  },
+  "P9WN95": {
+   "name": "Cell division protein FtsZ",
+   "genes": "ftsZ",
+   "organism": "Mycobacterium tuberculosis (strain ATCC 25618 / H37Rv)"
+  },
+  "Q05320": {
+   "name": "Envelope glycoprotein",
+   "genes": "GP",
+   "organism": "Zaire ebolavirus (strain Mayinga-76)"
+  },
+  "P9WIL5": {
+   "name": "Pantothenate synthetase",
+   "genes": "panC",
+   "organism": "Mycobacterium tuberculosis (strain ATCC 25618 / H37Rv)"
+  },
+  "P9WMC1": {
+   "name": "HTH-type transcriptional regulator EthR",
+   "genes": "ethR",
+   "organism": "Mycobacterium tuberculosis (strain ATCC 25618 / H37Rv)"
+  },
+  "P9WQD9": {
+   "name": "3-oxoacyl-[acyl-carrier-protein] synthase 1",
+   "genes": "kasA",
+   "organism": "Mycobacterium tuberculosis (strain ATCC 25618 / H37Rv)"
+  },
+  "Q01782": {
+   "name": "Pteridine reductase 1",
+   "genes": "PTR1",
+   "organism": "Leishmania major"
+  },
+  "P9WGI5": {
+   "name": "RNA polymerase sigma factor SigB",
+   "genes": "sigB",
+   "organism": "Mycobacterium tuberculosis (strain ATCC 25618 / H37Rv)"
+  },
+  "P9WH75": {
+   "name": "Ribonucleoside-diphosphate reductase subunit alpha",
+   "genes": "nrdE",
+   "organism": "Mycobacterium tuberculosis (strain ATCC 25618 / H37Rv)"
+  },
+  "P9WI81": {
+   "name": "Serine/threonine-protein kinase PknB",
+   "genes": "pknB",
+   "organism": "Mycobacterium tuberculosis (strain ATCC 25618 / H37Rv)"
+  },
+  "P9WPX7": {
+   "name": "3-dehydroquinate dehydratase",
+   "genes": "aroQ",
+   "organism": "Mycobacterium tuberculosis (strain ATCC 25618 / H37Rv)"
+  },
+  "P9WIQ1": {
+   "name": "UDP-galactopyranose mutase",
+   "genes": "glf",
+   "organism": "Mycobacterium tuberculosis (strain ATCC 25618 / H37Rv)"
+  },
+  "P9WPN5": {
+   "name": "Cytochrome P450 130",
+   "genes": "cyp130",
+   "organism": "Mycobacterium tuberculosis (strain ATCC 25618 / H37Rv)"
+  },
+  "P9WNS1": {
+   "name": "1-deoxy-D-xylulose 5-phosphate reductoisomerase",
+   "genes": "dxr",
+   "organism": "Mycobacterium tuberculosis (strain ATCC 25618 / H37Rv)"
+  },
+  "P9WNS3": {
+   "name": "1-deoxy-D-xylulose-5-phosphate synthase",
+   "genes": "dxs",
+   "organism": "Mycobacterium tuberculosis (strain ATCC 25618 / H37Rv)"
+  },
+  "P9WPP0": {
+   "name": "Steroid C26-monooxygenase",
+   "genes": "cyp125",
+   "organism": "Mycobacterium tuberculosis (strain CDC 1551 / Oshkosh)"
+  },
+  "P9WP01": {
+   "name": "Purine nucleoside phosphorylase",
+   "genes": "punA",
+   "organism": "Mycobacterium tuberculosis (strain ATCC 25618 / H37Rv)"
+  },
+  "P9WPC9": {
+   "name": "ATP-dependent Clp protease ATP-binding subunit ClpC1",
+   "genes": "clpC1",
+   "organism": "Mycobacterium tuberculosis (strain ATCC 25618 / H37Rv)"
+  },
+  "P9WIK2": {
+   "name": "Adenosine 5'-phosphosulfate reductase",
+   "genes": "cysH",
+   "organism": "Mycobacterium tuberculosis (strain CDC 1551 / Oshkosh)"
+  },
+  "P9WPL4": {
+   "name": "Steroid C26-monooxygenase",
+   "genes": "cyp142",
+   "organism": "Mycobacterium tuberculosis (strain CDC 1551 / Oshkosh)"
+  },
+  "Q05097": {
+   "name": "PA-I galactophilic lectin",
+   "genes": "lecA",
+   "organism": "Pseudomonas aeruginosa (strain ATCC 15692 / DSM 22644 / CIP 104116 / JCM 14847 / LMG 12228 / 1C / PRS 101 / PAO1)"
+  },
+  "P9WPN4": {
+   "name": "Cytochrome P450 130",
+   "genes": "cyp130",
+   "organism": "Mycobacterium tuberculosis (strain CDC 1551 / Oshkosh)"
+  },
+  "P9WPL0": {
+   "name": "Cytochrome P450 144",
+   "genes": "cyp144",
+   "organism": "Mycobacterium tuberculosis (strain CDC 1551 / Oshkosh)"
+  },
+  "Q05823": {
+   "name": "2-5A-dependent ribonuclease",
+   "genes": "RNASEL",
+   "organism": "Homo sapiens"
+  },
+  "Q13043": {
+   "name": "Serine/threonine-protein kinase 4",
+   "genes": "STK4",
+   "organism": "Homo sapiens"
+  },
+  "Q13177": {
+   "name": "Serine/threonine-protein kinase PAK 2",
+   "genes": "PAK2",
+   "organism": "Homo sapiens"
+  },
+  "Q13470": {
+   "name": "Non-receptor tyrosine-protein kinase TNK1",
+   "genes": "TNK1",
+   "organism": "Homo sapiens"
+  },
+  "Q13489": {
+   "name": "Baculoviral IAP repeat-containing protein 3",
+   "genes": "BIRC3",
+   "organism": "Homo sapiens"
+  },
+  "Q13705": {
+   "name": "Activin receptor type-2B",
+   "genes": "ACVR2B",
+   "organism": "Homo sapiens"
+  },
+  "Q13882": {
+   "name": "Protein-tyrosine kinase 6",
+   "genes": "PTK6",
+   "organism": "Homo sapiens"
+  },
+  "Q06187": {
+   "name": "Tyrosine-protein kinase BTK",
+   "genes": "BTK",
+   "organism": "Homo sapiens"
+  },
+  "Q07869": {
+   "name": "Peroxisome proliferator-activated receptor alpha",
+   "genes": "PPARA",
+   "organism": "Homo sapiens"
+  },
+  "Q08881": {
+   "name": "Tyrosine-protein kinase ITK/TSK",
+   "genes": "ITK",
+   "organism": "Homo sapiens"
+  },
+  "Q12851": {
+   "name": "Mitogen-activated protein kinase kinase kinase kinase 2",
+   "genes": "MAP4K2",
+   "organism": "Homo sapiens"
+  },
+  "Q12866": {
+   "name": "Tyrosine-protein kinase Mer",
+   "genes": "MERTK",
+   "organism": "Homo sapiens"
+  },
+  "Q13153": {
+   "name": "Serine/threonine-protein kinase PAK 1",
+   "genes": "PAK1",
+   "organism": "Homo sapiens"
+  },
+  "Q13164": {
+   "name": "Mitogen-activated protein kinase 7",
+   "genes": "MAPK7",
+   "organism": "Homo sapiens"
+  },
+  "Q13185": {
+   "name": "Chromobox protein homolog 3",
+   "genes": "CBX3",
+   "organism": "Homo sapiens"
+  },
+  "Q13188": {
+   "name": "Serine/threonine-protein kinase 3",
+   "genes": "STK3",
+   "organism": "Homo sapiens"
+  },
+  "Q13363": {
+   "name": "C-terminal-binding protein 1",
+   "genes": "CTBP1",
+   "organism": "Homo sapiens"
+  },
+  "Q13526": {
+   "name": "Peptidyl-prolyl cis-trans isomerase NIMA-interacting 1",
+   "genes": "PIN1",
+   "organism": "Homo sapiens"
+  },
+  "Q13547": {
+   "name": "Histone deacetylase 1",
+   "genes": "HDAC1",
+   "organism": "Homo sapiens"
+  },
+  "Q08752": {
+   "name": "Peptidyl-prolyl cis-trans isomerase D",
+   "genes": "PPID",
+   "organism": "Homo sapiens"
+  },
+  "Q13093": {
+   "name": "Platelet-activating factor acetylhydrolase",
+   "genes": "PLA2G7",
+   "organism": "Homo sapiens"
+  },
+  "Q13131": {
+   "name": "5'-AMP-activated protein kinase catalytic subunit alpha-1",
+   "genes": "PRKAA1",
+   "organism": "Homo sapiens"
+  },
+  "Q13451": {
+   "name": "Peptidyl-prolyl cis-trans isomerase FKBP5",
+   "genes": "FKBP5",
+   "organism": "Homo sapiens"
+  },
+  "Q08722": {
+   "name": "Leukocyte surface antigen CD47",
+   "genes": "CD47",
+   "organism": "Homo sapiens"
+  },
+  "Q09470": {
+   "name": "Potassium voltage-gated channel subfamily A member 1",
+   "genes": "KCNA1",
+   "organism": "Homo sapiens"
+  },
+  "Q12852": {
+   "name": "Mitogen-activated protein kinase kinase kinase 12",
+   "genes": "MAP3K12",
+   "organism": "Homo sapiens"
+  },
+  "Q12931": {
+   "name": "Heat shock protein 75 kDa, mitochondrial",
+   "genes": "TRAP1",
+   "organism": "Homo sapiens"
+  },
+  "Q13523": {
+   "name": "Serine/threonine-protein kinase PRP4 homolog",
+   "genes": "PRP4K",
+   "organism": "Homo sapiens"
+  },
+  "Q13546": {
+   "name": "Receptor-interacting serine/threonine-protein kinase 1",
+   "genes": "RIPK1",
+   "organism": "Homo sapiens"
+  },
+  "Q13627": {
+   "name": "Dual specificity tyrosine-phosphorylation-regulated kinase 1A",
+   "genes": "DYRK1A",
+   "organism": "Homo sapiens"
+  },
+  "Q06418": {
+   "name": "Tyrosine-protein kinase receptor TYRO3",
+   "genes": "TYRO3",
+   "organism": "Homo sapiens"
+  },
+  "Q13418": {
+   "name": "Scaffold protein ILK",
+   "genes": "ILK",
+   "organism": "Homo sapiens"
+  },
+  "Q13490": {
+   "name": "Baculoviral IAP repeat-containing protein 2",
+   "genes": "BIRC2",
+   "organism": "Homo sapiens"
+  },
+  "Q08345": {
+   "name": "Epithelial discoidin domain-containing receptor 1",
+   "genes": "DDR1",
+   "organism": "Homo sapiens"
+  },
+  "Q13133": {
+   "name": "Oxysterols receptor LXR-alpha",
+   "genes": "NR1H3",
+   "organism": "Homo sapiens"
+  },
+  "Q06609": {
+   "name": "DNA repair protein RAD51 homolog 1",
+   "genes": "RAD51",
+   "organism": "Homo sapiens"
+  },
+  "Q13163": {
+   "name": "Dual specificity mitogen-activated protein kinase kinase 5",
+   "genes": "MAP2K5",
+   "organism": "Homo sapiens"
+  },
+  "Q13237": {
+   "name": "cGMP-dependent protein kinase 2",
+   "genes": "PRKG2",
+   "organism": "Homo sapiens"
+  },
+  "Q07817": {
+   "name": "Bcl-2-like protein 1",
+   "genes": "BCL2L1",
+   "organism": "Homo sapiens"
+  },
+  "Q13258": {
+   "name": "Prostaglandin D2 receptor",
+   "genes": "PTGDR",
+   "organism": "Homo sapiens"
+  },
+  "Q13322": {
+   "name": "Growth factor receptor-bound protein 10",
+   "genes": "GRB10",
+   "organism": "Homo sapiens"
+  },
+  "Q08209": {
+   "name": "Protein phosphatase 3 catalytic subunit alpha",
+   "genes": "PPP3CA",
+   "organism": "Homo sapiens"
+  },
+  "Q09013": {
+   "name": "Myotonin-protein kinase",
+   "genes": "DMPK",
+   "organism": "Homo sapiens"
+  },
+  "Q13557": {
+   "name": "Calcium/calmodulin-dependent protein kinase type II subunit delta",
+   "genes": "CAMK2D",
+   "organism": "Homo sapiens"
+  },
+  "Q13639": {
+   "name": "5-hydroxytryptamine receptor 4",
+   "genes": "HTR4",
+   "organism": "Homo sapiens"
+  },
+  "Q08499": {
+   "name": "3',5'-cyclic-AMP phosphodiesterase 4D",
+   "genes": "PDE4D",
+   "organism": "Homo sapiens"
+  },
+  "Q13554": {
+   "name": "Calcium/calmodulin-dependent protein kinase type II subunit beta",
+   "genes": "CAMK2B",
+   "organism": "Homo sapiens"
+  },
+  "Q05816": {
+   "name": "Fatty acid-binding protein 5",
+   "genes": "Fabp5",
+   "organism": "Mus musculus"
+  },
+  "Q05941": {
+   "name": "Neuronal acetylcholine receptor subunit alpha-7",
+   "genes": "Chrna7",
+   "organism": "Rattus norvegicus"
+  },
+  "Q13304": {
+   "name": "Uracil nucleotide/cysteinyl leukotriene receptor",
+   "genes": "GPR17",
+   "organism": "Homo sapiens"
+  },
+  "Q8TBX8": {
+   "name": "Phosphatidylinositol 5-phosphate 4-kinase type-2 gamma",
+   "genes": "PIP4K2C",
+   "organism": "Homo sapiens"
+  },
+  "Q92830": {
+   "name": "Histone acetyltransferase KAT2A",
+   "genes": "KAT2A",
+   "organism": "Homo sapiens"
+  },
+  "Q92843": {
+   "name": "Bcl-2-like protein 2",
+   "genes": "BCL2L2",
+   "organism": "Homo sapiens"
+  },
+  "Q96EB6": {
+   "name": "NAD-dependent protein deacetylase sirtuin-1",
+   "genes": "SIRT1",
+   "organism": "Homo sapiens"
+  },
+  "Q96GD4": {
+   "name": "Aurora kinase B",
+   "genes": "AURKB",
+   "organism": "Homo sapiens"
+  },
+  "Q99759": {
+   "name": "Mitogen-activated protein kinase kinase kinase 3",
+   "genes": "MAP3K3",
+   "organism": "Homo sapiens"
+  },
+  "Q8NG66": {
+   "name": "Serine/threonine-protein kinase Nek11",
+   "genes": "NEK11",
+   "organism": "Homo sapiens"
+  },
+  "Q92831": {
+   "name": "Histone acetyltransferase KAT2B",
+   "genes": "KAT2B",
+   "organism": "Homo sapiens"
+  },
+  "Q92918": {
+   "name": "Mitogen-activated protein kinase kinase kinase kinase 1",
+   "genes": "MAP4K1",
+   "organism": "Homo sapiens"
+  },
+  "Q96L34": {
+   "name": "MAP/microtubule affinity-regulating kinase 4",
+   "genes": "MARK4",
+   "organism": "Homo sapiens"
+  },
+  "Q96NX5": {
+   "name": "Calcium/calmodulin-dependent protein kinase type 1G",
+   "genes": "CAMK1G",
+   "organism": "Homo sapiens"
+  },
+  "Q99418": {
+   "name": "Cytohesin-2",
+   "genes": "CYTH2",
+   "organism": "Homo sapiens"
+  },
+  "Q99816": {
+   "name": "Tumor susceptibility gene 101 protein",
+   "genes": "TSG101",
+   "organism": "Homo sapiens"
+  },
+  "Q99895": {
+   "name": "Chymotrypsin-C",
+   "genes": "CTRC",
+   "organism": "Homo sapiens"
+  },
+  "Q8TDR2": {
+   "name": "Serine/threonine-protein kinase 35",
+   "genes": "STK35",
+   "organism": "Homo sapiens"
+  },
+  "Q8WTQ7": {
+   "name": "Opsin kinase GRK7",
+   "genes": "GRK7",
+   "organism": "Homo sapiens"
+  },
+  "Q92769": {
+   "name": "Histone deacetylase 2",
+   "genes": "HDAC2",
+   "organism": "Homo sapiens"
+  },
+  "Q92772": {
+   "name": "Cyclin-dependent kinase-like 2",
+   "genes": "CDKL2",
+   "organism": "Homo sapiens"
+  },
+  "Q96D53": {
+   "name": "Atypical kinase COQ8B, mitochondrial",
+   "genes": "COQ8B",
+   "organism": "Homo sapiens"
+  },
+  "Q96RI1": {
+   "name": "Bile acid receptor",
+   "genes": "NR1H4",
+   "organism": "Homo sapiens"
+  },
+  "Q99640": {
+   "name": "Membrane-associated tyrosine- and threonine-specific cdc2-inhibitory kinase",
+   "genes": "PKMYT1",
+   "organism": "Homo sapiens"
+  },
+  "Q99814": {
+   "name": "Endothelial PAS domain-containing protein 1",
+   "genes": "EPAS1",
+   "organism": "Homo sapiens"
+  },
+  "Q9BQI3": {
+   "name": "Eukaryotic translation initiation factor 2-alpha kinase 1",
+   "genes": "EIF2AK1",
+   "organism": "Homo sapiens"
+  },
+  "Q8TD19": {
+   "name": "Serine/threonine-protein kinase Nek9",
+   "genes": "NEK9",
+   "organism": "Homo sapiens"
+  },
+  "Q8TDX7": {
+   "name": "Serine/threonine-protein kinase Nek7",
+   "genes": "NEK7",
+   "organism": "Homo sapiens"
+  },
+  "Q8WU08": {
+   "name": "Serine/threonine-protein kinase 32A",
+   "genes": "STK32A",
+   "organism": "Homo sapiens"
+  },
+  "Q92934": {
+   "name": "Bcl2-associated agonist of cell death",
+   "genes": "BAD",
+   "organism": "Homo sapiens"
+  },
+  "Q92952": {
+   "name": "Small conductance calcium-activated potassium channel protein 1",
+   "genes": "KCNN1",
+   "organism": "Homo sapiens"
+  },
+  "Q96BR1": {
+   "name": "Serine/threonine-protein kinase Sgk3",
+   "genes": "SGK3",
+   "organism": "Homo sapiens"
+  },
+  "Q96Q40": {
+   "name": "Cyclin-dependent kinase 15",
+   "genes": "CDK15",
+   "organism": "Homo sapiens"
+  },
+  "Q8TF76": {
+   "name": "Serine/threonine-protein kinase haspin",
+   "genes": "HASPIN",
+   "organism": "Homo sapiens"
+  },
+  "Q96A54": {
+   "name": "Adiponectin receptor protein 1",
+   "genes": "ADIPOR1",
+   "organism": "Homo sapiens"
+  },
+  "Q96SB4": {
+   "name": "SRSF protein kinase 1",
+   "genes": "SRPK1",
+   "organism": "Homo sapiens"
+  },
+  "Q8WUI4": {
+   "name": "Histone deacetylase 7",
+   "genes": "HDAC7",
+   "organism": "Homo sapiens"
+  },
+  "Q92630": {
+   "name": "Dual specificity tyrosine-phosphorylation-regulated kinase 2",
+   "genes": "DYRK2",
+   "organism": "Homo sapiens"
+  },
+  "Q969R2": {
+   "name": "Oxysterol-binding protein 2",
+   "genes": "OSBP2",
+   "organism": "Homo sapiens"
+  },
+  "Q96JM7": {
+   "name": "Lethal(3)malignant brain tumor-like protein 3",
+   "genes": "L3MBTL3",
+   "organism": "Homo sapiens"
+  },
+  "Q96LA8": {
+   "name": "Protein arginine N-methyltransferase 6",
+   "genes": "PRMT6",
+   "organism": "Homo sapiens"
+  },
+  "Q8TDC3": {
+   "name": "Serine/threonine-protein kinase BRSK1",
+   "genes": "BRSK1",
+   "organism": "Homo sapiens"
+  },
+  "Q8NI60": {
+   "name": "Atypical kinase COQ8A, mitochondrial",
+   "genes": "COQ8A",
+   "organism": "Homo sapiens"
+  },
+  "Q92731": {
+   "name": "Estrogen receptor beta",
+   "genes": "ESR2",
+   "organism": "Homo sapiens"
+  },
+  "Q99755": {
+   "name": "Phosphatidylinositol 4-phosphate 5-kinase type-1 alpha",
+   "genes": "PIP5K1A",
+   "organism": "Homo sapiens"
+  },
+  "Q96RR4": {
+   "name": "Calcium/calmodulin-dependent protein kinase kinase 2",
+   "genes": "CAMKK2",
+   "organism": "Homo sapiens"
+  },
+  "Q99062": {
+   "name": "Granulocyte colony-stimulating factor receptor",
+   "genes": "CSF3R",
+   "organism": "Homo sapiens"
+  },
+  "Q99720": {
+   "name": "Sigma non-opioid intracellular receptor 1",
+   "genes": "SIGMAR1",
+   "organism": "Homo sapiens"
+  },
+  "Q99572": {
+   "name": "P2X purinoceptor 7",
+   "genes": "P2RX7",
+   "organism": "Homo sapiens"
+  },
+  "Q93YN9": {
+   "name": "Inositol-pentakisphosphate 2-kinase",
+   "genes": "IPK1",
+   "organism": "Arabidopsis thaliana"
+  },
+  "Q8NG68": {
+   "name": "Tubulin--tyrosine ligase",
+   "genes": "TTL",
+   "organism": "Homo sapiens"
+  },
+  "Q9AIU7": {
+   "name": "DNA ligase",
+   "genes": "ligA",
+   "organism": "Staphylococcus aureus"
+  },
+  "Q8RN04": {
+   "name": "Cytochrome P450 165B3",
+   "genes": "cyp165B3",
+   "organism": "Amycolatopsis orientalis"
+  },
+  "Q9BVS4": {
+   "name": "Serine/threonine-protein kinase RIO2",
+   "genes": "RIOK2",
+   "organism": "Homo sapiens"
+  },
+  "Q9BZL6": {
+   "name": "Serine/threonine-protein kinase D2",
+   "genes": "PRKD2",
+   "organism": "Homo sapiens"
+  },
+  "Q9H0K1": {
+   "name": "Serine/threonine-protein kinase SIK2",
+   "genes": "SIK2",
+   "organism": "Homo sapiens"
+  },
+  "Q9H244": {
+   "name": "P2Y purinoceptor 12",
+   "genes": "P2RY12",
+   "organism": "Homo sapiens"
+  },
+  "Q9H2K8": {
+   "name": "Serine/threonine-protein kinase TAO3",
+   "genes": "TAOK3",
+   "organism": "Homo sapiens"
+  },
+  "Q9H3N8": {
+   "name": "Histamine H4 receptor",
+   "genes": "HRH4",
+   "organism": "Homo sapiens"
+  },
+  "Q9H4B7": {
+   "name": "Tubulin beta-1 chain",
+   "genes": "TUBB1",
+   "organism": "Homo sapiens"
+  },
+  "Q9NQR1": {
+   "name": "N-lysine methyltransferase KMT5A",
+   "genes": "KMT5A",
+   "organism": "Homo sapiens"
+  },
+  "Q9H3Y6": {
+   "name": "Tyrosine-protein kinase Srms",
+   "genes": "SRMS",
+   "organism": "Homo sapiens"
+  },
+  "Q9HC52": {
+   "name": "Chromobox protein homolog 8",
+   "genes": "CBX8",
+   "organism": "Homo sapiens"
+  },
+  "Q9HCP0": {
+   "name": "Casein kinase I isoform gamma-1",
+   "genes": "CSNK1G1",
+   "organism": "Homo sapiens"
+  },
+  "Q9NWZ3": {
+   "name": "Interleukin-1 receptor-associated kinase 4",
+   "genes": "IRAK4",
+   "organism": "Homo sapiens"
+  },
+  "Q9NXA8": {
+   "name": "NAD-dependent protein deacylase sirtuin-5, mitochondrial",
+   "genes": "SIRT5",
+   "organism": "Homo sapiens"
+  },
+  "Q9P0L2": {
+   "name": "Serine/threonine-protein kinase MARK1",
+   "genes": "MARK1",
+   "organism": "Homo sapiens"
+  },
+  "Q9BRS2": {
+   "name": "Serine/threonine-protein kinase RIO1",
+   "genes": "RIOK1",
+   "organism": "Homo sapiens"
+  },
+  "Q9BUB5": {
+   "name": "MAP kinase-interacting serine/threonine-protein kinase 1",
+   "genes": "MKNK1",
+   "organism": "Homo sapiens"
+  },
+  "Q9C098": {
+   "name": "Serine/threonine-protein kinase DCLK3",
+   "genes": "DCLK3",
+   "organism": "Homo sapiens"
+  },
+  "Q9H2J4": {
+   "name": "Phosducin-like protein 3",
+   "genes": "PDCL3",
+   "organism": "Homo sapiens"
+  },
+  "Q9HAZ1": {
+   "name": "Dual specificity protein kinase CLK4",
+   "genes": "CLK4",
+   "organism": "Homo sapiens"
+  },
+  "Q9NPD8": {
+   "name": "Ubiquitin-conjugating enzyme E2 T",
+   "genes": "UBE2T",
+   "organism": "Homo sapiens"
+  },
+  "Q9NYB0": {
+   "name": "Telomeric repeat-binding factor 2-interacting protein 1",
+   "genes": "TERF2IP",
+   "organism": "Homo sapiens"
+  },
+  "Q9BXA7": {
+   "name": "Testis-specific serine/threonine-protein kinase 1",
+   "genes": "TSSK1B",
+   "organism": "Homo sapiens"
+  },
+  "Q9BY41": {
+   "name": "Histone deacetylase 8",
+   "genes": "HDAC8",
+   "organism": "Homo sapiens"
+  },
+  "Q9BZP6": {
+   "name": "Acidic mammalian chitinase",
+   "genes": "CHIA",
+   "organism": "Homo sapiens"
+  },
+  "Q9H093": {
+   "name": "NUAK family SNF1-like kinase 2",
+   "genes": "NUAK2",
+   "organism": "Homo sapiens"
+  },
+  "Q9H1R3": {
+   "name": "Myosin light chain kinase 2, skeletal/cardiac muscle",
+   "genes": "MYLK2",
+   "organism": "Homo sapiens"
+  },
+  "Q9H4B4": {
+   "name": "Serine/threonine-protein kinase PLK3",
+   "genes": "PLK3",
+   "organism": "Homo sapiens"
+  },
+  "Q9HBH9": {
+   "name": "MAP kinase-interacting serine/threonine-protein kinase 2",
+   "genes": "MKNK2",
+   "organism": "Homo sapiens"
+  },
+  "Q9HC98": {
+   "name": "Serine/threonine-protein kinase Nek6",
+   "genes": "NEK6",
+   "organism": "Homo sapiens"
+  },
+  "Q9NPI1": {
+   "name": "Bromodomain-containing protein 7",
+   "genes": "BRD7",
+   "organism": "Homo sapiens"
+  },
+  "Q9NQU5": {
+   "name": "Serine/threonine-protein kinase PAK 6",
+   "genes": "PAK6",
+   "organism": "Homo sapiens"
+  },
+  "Q9NYL2": {
+   "name": "Mitogen-activated protein kinase kinase kinase 20",
+   "genes": "MAP3K20",
+   "organism": "Homo sapiens"
+  },
+  "Q9NYY3": {
+   "name": "Serine/threonine-protein kinase PLK2",
+   "genes": "PLK2",
+   "organism": "Homo sapiens"
+  },
+  "Q9NZQ7": {
+   "name": "Programmed cell death 1 ligand 1",
+   "genes": "CD274",
+   "organism": "Homo sapiens"
+  },
+  "Q9P286": {
+   "name": "Serine/threonine-protein kinase PAK 5",
+   "genes": "PAK5",
+   "organism": "Homo sapiens"
+  },
+  "Q9NUW8": {
+   "name": "Tyrosyl-DNA phosphodiesterase 1",
+   "genes": "TDP1",
+   "organism": "Homo sapiens"
+  },
+  "Q9GZT9": {
+   "name": "Egl nine homolog 1",
+   "genes": "EGLN1",
+   "organism": "Homo sapiens"
+  },
+  "Q9H2S1": {
+   "name": "Small conductance calcium-activated potassium channel protein 2",
+   "genes": "KCNN2",
+   "organism": "Homo sapiens"
+  },
+  "Q9C0B1": {
+   "name": "Alpha-ketoglutarate-dependent dioxygenase FTO",
+   "genes": "FTO",
+   "organism": "Homo sapiens"
+  },
+  "Q9NRG4": {
+   "name": "N-lysine methyltransferase SMYD2",
+   "genes": "SMYD2",
+   "organism": "Homo sapiens"
+  },
+  "Q9NRH2": {
+   "name": "SNF-related serine/threonine-protein kinase",
+   "genes": "SNRK",
+   "organism": "Homo sapiens"
+  },
+  "Q9BYT3": {
+   "name": "Serine/threonine-protein kinase 33",
+   "genes": "STK33",
+   "organism": "Homo sapiens"
+  },
+  "Q9HC97": {
+   "name": "G protein-coupled receptor 35",
+   "genes": "GPR35",
+   "organism": "Homo sapiens"
+  },
+  "Q9H8M2": {
+   "name": "Bromodomain-containing protein 9",
+   "genes": "BRD9",
+   "organism": "Homo sapiens"
+  },
+  "Q9JI10": {
+   "name": "Serine/threonine-protein kinase 3",
+   "genes": "Stk3",
+   "organism": "Mus musculus"
+  },
+  "Q9FBI2": {
+   "name": "Shiga toxin subunit A",
+   "genes": "stxA",
+   "organism": "Shigella dysenteriae"
+  },
+  "Q9NY57": {
+   "name": "Serine/threonine-protein kinase 32B",
+   "genes": "STK32B",
+   "organism": "Homo sapiens"
+  },
+  "Q9H665": {
+   "name": "IGF-like family receptor 1",
+   "genes": "IGFLR1",
+   "organism": "Homo sapiens"
+  },
+  "Q9JI35": {
+   "name": "Histamine H3 receptor",
+   "genes": "HRH3",
+   "organism": "Cavia porcellus"
+  },
+  "Q9HYR3": {
+   "name": "Uncharacterized PhzA/B-like protein PA3332",
+   "genes": "",
+   "organism": "Pseudomonas aeruginosa (strain ATCC 15692 / DSM 22644 / CIP 104116 / JCM 14847 / LMG 12228 / 1C / PRS 101 / PAO1)"
+  },
+  "Q9UEE5": {
+   "name": "Serine/threonine-protein kinase 17A",
+   "genes": "STK17A",
+   "organism": "Homo sapiens"
+  },
+  "Q9UEW8": {
+   "name": "STE20/SPS1-related proline-alanine-rich protein kinase",
+   "genes": "STK39",
+   "organism": "Homo sapiens"
+  },
+  "Q9ULX7": {
+   "name": "Carbonic anhydrase 14",
+   "genes": "CA14",
+   "organism": "Homo sapiens"
+  },
+  "Q9Y6M4": {
+   "name": "Casein kinase I isoform gamma-3",
+   "genes": "CSNK1G3",
+   "organism": "Homo sapiens"
+  },
+  "Q9UBM7": {
+   "name": "7-dehydrocholesterol reductase",
+   "genes": "DHCR7",
+   "organism": "Homo sapiens"
+  },
+  "Q9UK32": {
+   "name": "Ribosomal protein S6 kinase alpha-6",
+   "genes": "RPS6KA6",
+   "organism": "Homo sapiens"
+  },
+  "Q9Y2D0": {
+   "name": "Carbonic anhydrase 5B, mitochondrial",
+   "genes": "CA5B",
+   "organism": "Homo sapiens"
+  },
+  "Q9Y616": {
+   "name": "Interleukin-1 receptor-associated kinase 3",
+   "genes": "IRAK3",
+   "organism": "Homo sapiens"
+  },
+  "Q9UHD2": {
+   "name": "Serine/threonine-protein kinase TBK1",
+   "genes": "TBK1",
+   "organism": "Homo sapiens"
+  },
+  "Q9UKP6": {
+   "name": "Urotensin-2 receptor",
+   "genes": "UTS2R",
+   "organism": "Homo sapiens"
+  },
+  "Q9Y233": {
+   "name": "cAMP and cAMP-inhibited cGMP 3',5'-cyclic phosphodiesterase 10A",
+   "genes": "PDE10A",
+   "organism": "Homo sapiens"
+  },
+  "Q9Y259": {
+   "name": "Choline/ethanolamine kinase",
+   "genes": "CHKB",
+   "organism": "Homo sapiens"
+  },
+  "Q9Y286": {
+   "name": "Sialic acid-binding Ig-like lectin 7",
+   "genes": "SIGLEC7",
+   "organism": "Homo sapiens"
+  },
+  "Q9Y2H1": {
+   "name": "Serine/threonine-protein kinase 38-like",
+   "genes": "STK38L",
+   "organism": "Homo sapiens"
+  },
+  "Q9Y463": {
+   "name": "Dual specificity tyrosine-phosphorylation-regulated kinase 1B",
+   "genes": "DYRK1B",
+   "organism": "Homo sapiens"
+  },
+  "Q9Y6F8": {
+   "name": "Testis-specific chromodomain protein Y 1",
+   "genes": "CDY1, CDY1B",
+   "organism": "Homo sapiens"
+  },
+  "Q9Y6Y9": {
+   "name": "Lymphocyte antigen 96",
+   "genes": "LY96",
+   "organism": "Homo sapiens"
+  },
+  "Q9P289": {
+   "name": "Serine/threonine-protein kinase 26",
+   "genes": "STK26",
+   "organism": "Homo sapiens"
+  },
+  "Q9UBE8": {
+   "name": "Serine/threonine-protein kinase NLK",
+   "genes": "NLK",
+   "organism": "Homo sapiens"
+  },
+  "Q9UGN5": {
+   "name": "Poly [ADP-ribose] polymerase 2",
+   "genes": "PARP2",
+   "organism": "Homo sapiens"
+  },
+  "Q9Y4K3": {
+   "name": "TNF receptor-associated factor 6",
+   "genes": "TRAF6",
+   "organism": "Homo sapiens"
+  },
+  "Q9UPZ9": {
+   "name": "Serine/threonine-protein kinase ICK",
+   "genes": "CILK1",
+   "organism": "Homo sapiens"
+  },
+  "Q9Y243": {
+   "name": "RAC-gamma serine/threonine-protein kinase",
+   "genes": "AKT3",
+   "organism": "Homo sapiens"
+  },
+  "Q9Y2U5": {
+   "name": "Mitogen-activated protein kinase kinase kinase 2",
+   "genes": "MAP3K2",
+   "organism": "Homo sapiens"
+  },
+  "Q9Y5Y4": {
+   "name": "Prostaglandin D2 receptor 2",
+   "genes": "PTGDR2",
+   "organism": "Homo sapiens"
+  },
+  "Q9Y6E0": {
+   "name": "Serine/threonine-protein kinase 24",
+   "genes": "STK24",
+   "organism": "Homo sapiens"
+  },
+  "Q9UQ88": {
+   "name": "Cyclin-dependent kinase 11A",
+   "genes": "CDK11A",
+   "organism": "Homo sapiens"
+  },
+  "Q9UQB9": {
+   "name": "Aurora kinase C",
+   "genes": "AURKC",
+   "organism": "Homo sapiens"
+  },
+  "Q9UKI8": {
+   "name": "Serine/threonine-protein kinase tousled-like 1",
+   "genes": "TLK1",
+   "organism": "Homo sapiens"
+  },
+  "Q9UPE1": {
+   "name": "SRSF protein kinase 3",
+   "genes": "SRPK3",
+   "organism": "Homo sapiens"
+  },
+  "Q9UQM7": {
+   "name": "Calcium/calmodulin-dependent protein kinase type II subunit alpha",
+   "genes": "CAMK2A",
+   "organism": "Homo sapiens"
+  },
+  "Q9Y232": {
+   "name": "Chromodomain Y-like protein",
+   "genes": "CDYL",
+   "organism": "Homo sapiens"
+  },
+  "Q9Y5N1": {
+   "name": "Histamine H3 receptor",
+   "genes": "HRH3",
+   "organism": "Homo sapiens"
+  },
+  "Q9UIK4": {
+   "name": "Death-associated protein kinase 2",
+   "genes": "DAPK2",
+   "organism": "Homo sapiens"
+  },
+  "Q9Y251": {
+   "name": "Heparanase",
+   "genes": "HPSE",
+   "organism": "Homo sapiens"
+  },
+  "Q9UBF8": {
+   "name": "Phosphatidylinositol 4-kinase beta",
+   "genes": "PI4KB",
+   "organism": "Homo sapiens"
+  },
+  "Q9QYN8": {
+   "name": "Histamine H3 receptor",
+   "genes": "Hrh3",
+   "organism": "Rattus norvegicus"
+  },
+  "Q9WV60": {
+   "name": "Glycogen synthase kinase-3 beta",
+   "genes": "Gsk3b",
+   "organism": "Mus musculus"
+  },
+  "Q9Z2X8": {
+   "name": "Kelch-like ECH-associated protein 1",
+   "genes": "Keap1",
+   "organism": "Mus musculus"
+  },
+  "Q9R0C9": {
+   "name": "Sigma non-opioid intracellular receptor 1",
+   "genes": "Sigmar1",
+   "organism": "Rattus norvegicus"
+  },
+  "Q9QYJ6": {
+   "name": "cAMP and cAMP-inhibited cGMP 3',5'-cyclic phosphodiesterase 10A",
+   "genes": "Pde10a",
+   "organism": "Rattus norvegicus"
+  },
+  "Q9WV26": {
+   "name": "Type-1 angiotensin II receptor",
+   "genes": "AGTR1",
+   "organism": "Cavia porcellus"
+  },
+  "Q9RUB5": {
+   "name": "1-deoxy-D-xylulose-5-phosphate synthase",
+   "genes": "dxs",
+   "organism": "Deinococcus radiodurans (strain ATCC 13939 / DSM 20539 / JCM 16871 / CCUG 27074 / LMG 4051 / NBRC 15346 / NCIMB 9279 / VKM B-1422 / R1)"
+  },
+  "Q9Z429": {
+   "name": "Methyl-accepting chemotaxis protein NahY",
+   "genes": "nahY",
+   "organism": "Pseudomonas putida"
+  },
+  "Q13976": {
+   "name": "cGMP-dependent protein kinase 1",
+   "genes": "PRKG1",
+   "organism": "Homo sapiens"
+  },
+  "Q14289": {
+   "name": "Protein-tyrosine kinase 2-beta",
+   "genes": "PTK2B",
+   "organism": "Homo sapiens"
+  },
+  "Q14451": {
+   "name": "Growth factor receptor-bound protein 7",
+   "genes": "GRB7",
+   "organism": "Homo sapiens"
+  },
+  "Q15835": {
+   "name": "Rhodopsin kinase GRK1",
+   "genes": "GRK1",
+   "organism": "Homo sapiens"
+  },
+  "Q16548": {
+   "name": "Bcl-2-related protein A1",
+   "genes": "BCL2A1",
+   "organism": "Homo sapiens"
+  },
+  "Q16584": {
+   "name": "Mitogen-activated protein kinase kinase kinase 11",
+   "genes": "MAP3K11",
+   "organism": "Homo sapiens"
+  },
+  "Q16659": {
+   "name": "Mitogen-activated protein kinase 6",
+   "genes": "MAPK6",
+   "organism": "Homo sapiens"
+  },
+  "Q14145": {
+   "name": "Kelch-like ECH-associated protein 1",
+   "genes": "KEAP1",
+   "organism": "Homo sapiens"
+  },
+  "Q14397": {
+   "name": "Glucokinase regulatory protein",
+   "genes": "GCKR",
+   "organism": "Homo sapiens"
+  },
+  "Q15119": {
+   "name": "[Pyruvate dehydrogenase (acetyl-transferring)] kinase isozyme 2, mitochondrial",
+   "genes": "PDK2",
+   "organism": "Homo sapiens"
+  },
+  "Q15208": {
+   "name": "Serine/threonine-protein kinase 38",
+   "genes": "STK38",
+   "organism": "Homo sapiens"
+  },
+  "Q16512": {
+   "name": "Serine/threonine-protein kinase N1",
+   "genes": "PKN1",
+   "organism": "Homo sapiens"
+  },
+  "Q16850": {
+   "name": "Lanosterol 14-alpha demethylase",
+   "genes": "CYP51A1",
+   "organism": "Homo sapiens"
+  },
+  "Q2M2I8": {
+   "name": "AP2-associated protein kinase 1",
+   "genes": "AAK1",
+   "organism": "Homo sapiens"
+  },
+  "Q32MK0": {
+   "name": "Myosin light chain kinase 3",
+   "genes": "MYLK3",
+   "organism": "Homo sapiens"
+  },
+  "Q14781": {
+   "name": "Chromobox protein homolog 2",
+   "genes": "CBX2",
+   "organism": "Homo sapiens"
+  },
+  "Q15118": {
+   "name": "[Pyruvate dehydrogenase (acetyl-transferring)] kinase isozyme 1, mitochondrial",
+   "genes": "PDK1",
+   "organism": "Homo sapiens"
+  },
+  "Q15349": {
+   "name": "Ribosomal protein S6 kinase alpha-2",
+   "genes": "RPS6KA2",
+   "organism": "Homo sapiens"
+  },
+  "Q15465": {
+   "name": "Sonic hedgehog protein",
+   "genes": "SHH",
+   "organism": "Homo sapiens"
+  },
+  "Q15717": {
+   "name": "ELAV-like protein 1",
+   "genes": "ELAVL1",
+   "organism": "Homo sapiens"
+  },
+  "Q16288": {
+   "name": "NT-3 growth factor receptor",
+   "genes": "NTRK3",
+   "organism": "Homo sapiens"
+  },
+  "Q16566": {
+   "name": "Calcium/calmodulin-dependent protein kinase type IV",
+   "genes": "CAMK4",
+   "organism": "Homo sapiens"
+  },
+  "Q16790": {
+   "name": "Carbonic anhydrase 9",
+   "genes": "CA9",
+   "organism": "Homo sapiens"
+  },
+  "Q16832": {
+   "name": "Discoidin domain-containing receptor 2",
+   "genes": "DDR2",
+   "organism": "Homo sapiens"
+  },
+  "Q14012": {
+   "name": "Calcium/calmodulin-dependent protein kinase type 1",
+   "genes": "CAMK1",
+   "organism": "Homo sapiens"
+  },
+  "Q15139": {
+   "name": "Serine/threonine-protein kinase D1",
+   "genes": "PRKD1",
+   "organism": "Homo sapiens"
+  },
+  "Q15569": {
+   "name": "Dual specificity testis-specific protein kinase 1",
+   "genes": "TESK1",
+   "organism": "Homo sapiens"
+  },
+  "Q15910": {
+   "name": "Histone-lysine N-methyltransferase EZH2",
+   "genes": "EZH2",
+   "organism": "Homo sapiens"
+  },
+  "Q16602": {
+   "name": "Calcitonin gene-related peptide type 1 receptor",
+   "genes": "CALCRL",
+   "organism": "Homo sapiens"
+  },
+  "Q16816": {
+   "name": "Phosphorylase b kinase gamma catalytic chain, skeletal muscle/heart isoform",
+   "genes": "PHKG1",
+   "organism": "Homo sapiens"
+  },
+  "Q16831": {
+   "name": "Uridine phosphorylase 1",
+   "genes": "UPP1",
+   "organism": "Homo sapiens"
+  },
+  "Q14164": {
+   "name": "Inhibitor of nuclear factor kappa-B kinase subunit epsilon",
+   "genes": "IKBKE",
+   "organism": "Homo sapiens"
+  },
+  "Q15059": {
+   "name": "Bromodomain-containing protein 3",
+   "genes": "BRD3",
+   "organism": "Homo sapiens"
+  },
+  "Q15369": {
+   "name": "Elongin-C",
+   "genes": "ELOC",
+   "organism": "Homo sapiens"
+  },
+  "Q15382": {
+   "name": "GTP-binding protein Rheb",
+   "genes": "RHEB",
+   "organism": "Homo sapiens"
+  },
+  "Q15759": {
+   "name": "Mitogen-activated protein kinase 11",
+   "genes": "MAPK11",
+   "organism": "Homo sapiens"
+  },
+  "Q15418": {
+   "name": "Ribosomal protein S6 kinase alpha-1",
+   "genes": "RPS6KA1",
+   "organism": "Homo sapiens"
+  },
+  "Q16665": {
+   "name": "Hypoxia-inducible factor 1-alpha",
+   "genes": "HIF1A",
+   "organism": "Homo sapiens"
+  },
+  "Q16513": {
+   "name": "Serine/threonine-protein kinase N2",
+   "genes": "PKN2",
+   "organism": "Homo sapiens"
+  },
+  "Q15831": {
+   "name": "Serine/threonine-protein kinase STK11",
+   "genes": "STK11",
+   "organism": "Homo sapiens"
+  },
+  "Q14680": {
+   "name": "Maternal embryonic leucine zipper kinase",
+   "genes": "MELK",
+   "organism": "Homo sapiens"
+  },
+  "Q16620": {
+   "name": "BDNF/NT-3 growth factors receptor",
+   "genes": "NTRK2",
+   "organism": "Homo sapiens"
+  },
+  "Q15109": {
+   "name": "Advanced glycation end product-specific receptor",
+   "genes": "AGER",
+   "organism": "Homo sapiens"
+  },
+  "Q28044": {
+   "name": "Beta-2 adrenergic receptor",
+   "genes": "ADRB2",
+   "organism": "Bos taurus"
+  },
+  "Q3U3Q1": {
+   "name": "Serine/threonine-protein kinase ULK3",
+   "genes": "Ulk3",
+   "organism": "Mus musculus"
+  },
+  "Q48255": {
+   "name": "3-dehydroquinate dehydratase",
+   "genes": "aroQ",
+   "organism": "Helicobacter pylori (strain ATCC 700392 / 26695)"
+  },
+  "Q28642": {
+   "name": "B2 bradykinin receptor",
+   "genes": "BDKRB2",
+   "organism": "Oryctolagus cuniculus"
+  },
+  "Q48481": {
+   "name": "Probable UDP-galactopyranose mutase",
+   "genes": "rfbD",
+   "organism": "Klebsiella pneumoniae"
+  },
+  "Q29010": {
+   "name": "Endothelin-1 receptor",
+   "genes": "EDNRA",
+   "organism": "Sus scrofa"
+  },
+  "Q2NNR5": {
+   "name": "Cysteinyl leukotriene receptor 1",
+   "genes": "CYSLTR1",
+   "organism": "Cavia porcellus"
+  },
+  "Q6XUX3": {
+   "name": "Dual serine/threonine and tyrosine protein kinase",
+   "genes": "DSTYK",
+   "organism": "Homo sapiens"
+  },
+  "Q8IU85": {
+   "name": "Calcium/calmodulin-dependent protein kinase type 1D",
+   "genes": "CAMK1D",
+   "organism": "Homo sapiens"
+  },
+  "Q8IVW4": {
+   "name": "Cyclin-dependent kinase-like 3",
+   "genes": "CDKL3",
+   "organism": "Homo sapiens"
+  },
+  "Q8N474": {
+   "name": "Secreted frizzled-related protein 1",
+   "genes": "SFRP1",
+   "organism": "Homo sapiens"
+  },
+  "Q86V24": {
+   "name": "Adiponectin receptor protein 2",
+   "genes": "ADIPOR2",
+   "organism": "Homo sapiens"
+  },
+  "Q8IW41": {
+   "name": "MAP kinase-activated protein kinase 5",
+   "genes": "MAPKAPK5",
+   "organism": "Homo sapiens"
+  },
+  "Q8NEB9": {
+   "name": "Phosphatidylinositol 3-kinase catalytic subunit type 3",
+   "genes": "PIK3C3",
+   "organism": "Homo sapiens"
+  },
+  "Q7L7X3": {
+   "name": "Serine/threonine-protein kinase TAO1",
+   "genes": "TAOK1",
+   "organism": "Homo sapiens"
+  },
+  "Q86V86": {
+   "name": "Serine/threonine-protein kinase pim-3",
+   "genes": "PIM3",
+   "organism": "Homo sapiens"
+  },
+  "Q8IY84": {
+   "name": "Serine/threonine-protein kinase NIM1",
+   "genes": "NIM1K",
+   "organism": "Homo sapiens"
+  },
+  "Q8NE63": {
+   "name": "Homeodomain-interacting protein kinase 4",
+   "genes": "HIPK4",
+   "organism": "Homo sapiens"
+  },
+  "Q58F21": {
+   "name": "Bromodomain testis-specific protein",
+   "genes": "BRDT",
+   "organism": "Homo sapiens"
+  },
+  "Q8N752": {
+   "name": "Casein kinase I isoform alpha-like",
+   "genes": "CSNK1A1L",
+   "organism": "Homo sapiens"
+  },
+  "Q86UE8": {
+   "name": "Serine/threonine-protein kinase tousled-like 2",
+   "genes": "TLK2",
+   "organism": "Homo sapiens"
+  },
+  "Q86UX6": {
+   "name": "Serine/threonine-protein kinase 32C",
+   "genes": "STK32C",
+   "organism": "Homo sapiens"
+  },
+  "Q8N1Q1": {
+   "name": "Carbonic anhydrase 13",
+   "genes": "CA13",
+   "organism": "Homo sapiens"
+  },
+  "Q8N5S9": {
+   "name": "Calcium/calmodulin-dependent protein kinase kinase 1",
+   "genes": "CAMKK1",
+   "organism": "Homo sapiens"
+  },
+  "Q8NFD2": {
+   "name": "Ankyrin repeat and protein kinase domain-containing protein 1",
+   "genes": "ANKK1",
+   "organism": "Homo sapiens"
+  },
+  "Q8IWQ3": {
+   "name": "Serine/threonine-protein kinase BRSK2",
+   "genes": "BRSK2",
+   "organism": "Homo sapiens"
+  },
+  "Q8NER1": {
+   "name": "Transient receptor potential cation channel subfamily V member 1",
+   "genes": "TRPV1",
+   "organism": "Homo sapiens"
+  },
+  "Q6PHR2": {
+   "name": "Serine/threonine-protein kinase ULK3",
+   "genes": "ULK3",
+   "organism": "Homo sapiens"
+  },
+  "Q86Y07": {
+   "name": "Serine/threonine-protein kinase VRK2",
+   "genes": "VRK2",
+   "organism": "Homo sapiens"
+  },
+  "Q8N568": {
+   "name": "Serine/threonine-protein kinase DCLK2",
+   "genes": "DCLK2",
+   "organism": "Homo sapiens"
+  },
+  "Q86X55": {
+   "name": "Histone-arginine methyltransferase CARM1",
+   "genes": "CARM1",
+   "organism": "Homo sapiens"
+  },
+  "Q59H18": {
+   "name": "Serine/threonine-protein kinase TNNI3K",
+   "genes": "TNNI3K",
+   "organism": "Homo sapiens"
+  },
+  "Q6V1X1": {
+   "name": "Dipeptidyl peptidase 8",
+   "genes": "DPP8",
+   "organism": "Homo sapiens"
+  },
+  "Q8IVH8": {
+   "name": "Mitogen-activated protein kinase kinase kinase kinase 3",
+   "genes": "MAP4K3",
+   "organism": "Homo sapiens"
+  },
+  "Q8N884": {
+   "name": "Cyclic GMP-AMP synthase",
+   "genes": "CGAS",
+   "organism": "Homo sapiens"
+  },
+  "Q7KZI7": {
+   "name": "Serine/threonine-protein kinase MARK2",
+   "genes": "MARK2",
+   "organism": "Homo sapiens"
+  },
+  "Q63707": {
+   "name": "Dihydroorotate dehydrogenase (quinone), mitochondrial",
+   "genes": "Dhodh",
+   "organism": "Rattus norvegicus"
+  },
+  "Q61337": {
+   "name": "Bcl2-associated agonist of cell death",
+   "genes": "Bad",
+   "organism": "Mus musculus"
+  },
+  "Q64737": {
+   "name": "Trifunctional purine biosynthetic protein adenosine-3",
+   "genes": "Gart",
+   "organism": "Mus musculus"
+  },
+  "Q62666": {
+   "name": "Vesicular acetylcholine transporter",
+   "genes": "Slc18a3",
+   "organism": "Rattus norvegicus"
+  },
+  "Q63495": {
+   "name": "Advanced glycation end product-specific receptor",
+   "genes": "Ager",
+   "organism": "Rattus norvegicus"
+  },
+  "Q64663": {
+   "name": "P2X purinoceptor 7",
+   "genes": "P2rx7",
+   "organism": "Rattus norvegicus"
+  },
+  "Q62758": {
+   "name": "5-hydroxytryptamine receptor 4",
+   "genes": "Htr4",
+   "organism": "Rattus norvegicus"
+  },
+  "Q8K4Z4": {
+   "name": "Beta-2 adrenergic receptor",
+   "genes": "Adrb2",
+   "organism": "Cavia porcellus"
+  },
+  "Q60492": {
+   "name": "Sigma non-opioid intracellular receptor 1",
+   "genes": "SIGMAR1",
+   "organism": "Cavia porcellus"
+  },
+  "Q8IL04": {
+   "name": "Heme ligase",
+   "genes": "HDP",
+   "organism": "Plasmodium falciparum (isolate 3D7)"
+  },
+  "Q6P3R8": {
+   "name": "Serine/threonine-protein kinase Nek5",
+   "genes": "NEK5",
+   "organism": "Homo sapiens"
+  },
+  "Q86YV6": {
+   "name": "Myosin light chain kinase family member 4",
+   "genes": "MYLK4",
+   "organism": "Homo sapiens"
+  },
+  "Q52WX2": {
+   "name": "Serine/threonine-protein kinase SBK1",
+   "genes": "SBK1",
+   "organism": "Homo sapiens"
+  },
+  "Q8N8U2": {
+   "name": "Chromodomain Y-like protein 2",
+   "genes": "CDYL2",
+   "organism": "Homo sapiens"
+  },
+  "Q64077": {
+   "name": "Substance-K receptor",
+   "genes": "TACR2",
+   "organism": "Cavia porcellus"
+  },
+  "Q70I53": {
+   "name": "Histone deacetylase-like amidohydrolase",
+   "genes": "hdaH",
+   "organism": "Alcaligenes sp. (strain DSM 11172)"
+  },
+  "Q5HIH6": {
+   "name": "Bifunctional protein GlmU",
+   "genes": "glmU",
+   "organism": "Staphylococcus aureus (strain COL)"
+  },
+  "Q7Z1V1": {
+   "name": "Sterol 14-alpha demethylase",
+   "genes": "CYP51",
+   "organism": "Trypanosoma cruzi (strain CL Brener)"
+  },
+  "Q63T71": {
+   "name": "2-C-methyl-D-erythritol 2,4-cyclodiphosphate synthase",
+   "genes": "ispF",
+   "organism": "Burkholderia pseudomallei (strain K96243)"
+  },
+  "Q63931": {
+   "name": "Cholecystokinin receptor type A",
+   "genes": "CCKAR",
+   "organism": "Cavia porcellus"
+  },
+  "Q8CFK4": {
+   "name": "Tyrosine-protein kinase",
+   "genes": "Tec",
+   "organism": "Mus musculus"
+  }
+ }
+}

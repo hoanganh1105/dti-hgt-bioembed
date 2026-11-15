@@ -229,12 +229,18 @@ def load_scenario_metrics():
         cards.append((f"PR-AUC ({label})", metrics.get("auprc_average_precision"), loaded))
         sources.append(f"{label}: {metrics.get('n', '?')} held-out pairs "
                        f"({metrics.get('positive', '?')} positive) · {Path(report['checkpoint']).name}")
-    note = "Held-out test results, each from its own checkpoint (SHA-256 verified). " + " · ".join(sources)
+    if sources:
+        note = ("Held-out test results, each from its own checkpoint (SHA-256 verified). "
+                + " · ".join(sources)
+                + " The scenario whose checkpoint this app loads for prediction is marked \"loaded\"; "
+                "the others describe sibling checkpoints, each trained and tested on its own split.")
+    else:
+        note = "No verified evaluation report was found, so every card is blank."
     if missing:
-        note += (f"\n\nNo verified report for: {', '.join(missing)}. "
-                 "Those cards stay blank rather than showing unverified numbers.")
-    note += (" The scenario whose checkpoint this app loads for prediction is marked \"loaded\"; "
-             "the others describe sibling checkpoints, each trained and tested on its own split.")
+        note += (f"\n\nNo verified report for: {', '.join(missing)}. A card stays blank rather than "
+                 "showing a number this app cannot tie to the checkpoint that produced it. "
+                 "Regenerate the reports from the checkpoints in this clone by running "
+                 "`python src/evaluate_app_metrics.py`, then restart the app.")
     return cards, note
 
 

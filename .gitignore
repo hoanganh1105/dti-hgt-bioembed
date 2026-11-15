@@ -24,6 +24,12 @@ data/raw/*
 data/processed/*
 !data/processed/.gitkeep
 !data/processed/entity_mappings.json
+# Small JSON reports the demo app verifies against the tracked checkpoints;
+# regenerate with: python src/evaluate_app_metrics.py
+!data/processed/app_*_test_metrics.json
+# Offline name index for the app's search box (116 KB);
+# rebuild with: python -m utils.molecular_sources
+!data/processed/entity_names.json
 # Uncomment the line below if you want to push real data (~30MB):
 # !data/processed/real_hetero_data_v1.pt
 

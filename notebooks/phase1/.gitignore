@@ -1,6 +1,3 @@
 # Large source archives are kept locally only; their extracted contents are tracked.
 Finetuning & ablation on the best/colab_bundle.zip
 Finetuning & ablation on the best/kết quả chạy 3D only và checkpoint docking.zip
-
-# Exceeds GitHub's 100 MB per-file limit; regenerate from the local bundle.
-Finetuning & ablation on the best/colab_bundle/colab_bundle/cache_v3/dist/protein_3d_dist.pt

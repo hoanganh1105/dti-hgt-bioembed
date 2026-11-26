@@ -1,2 +1,3 @@
-# Tracked through Git LFS (exceeds GitHub's 100 MB per-file limit).
-protein_3d_dist.pt filter=lfs diff=lfs merge=lfs -text
+# All large binaries in this folder are stored in Git LFS.
+*.pt filter=lfs diff=lfs merge=lfs -text
+*.zip filter=lfs diff=lfs merge=lfs -text

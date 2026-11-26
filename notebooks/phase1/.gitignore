@@ -1,3 +1,4 @@
-# Large source archives are kept locally only; their extracted contents are tracked.
-Finetuning & ablation on the best/colab_bundle.zip
-Finetuning & ablation on the best/kết quả chạy 3D only và checkpoint docking.zip
+# Binary artifacts (.pt / .zip) are tracked via Git LFS rules in .gitattributes.
+# Extracted bundle contents are kept locally; the source archives are tracked instead.
+Finetuning & ablation on the best/colab_bundle/
+Finetuning & ablation on the best/dti_v3_explicit_results/

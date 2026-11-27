@@ -8,11 +8,13 @@ import html
 import csv
 import hashlib
 import json
+import logging
 import os
 import re
 import sys
 import time
-from functools import lru_cache
+import uuid
+from functools import lru_cache, wraps
 from pathlib import Path
 
 import gradio as gr
@@ -20,6 +22,67 @@ import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+
+# A handler that fails inside Gradio shows only a bare "Error" chip, and a server
+# started behind a pipe loses its stderr, so failures used to vanish. Every
+# unexpected failure is written here instead, keyed by a code shown to the user.
+LOG_PATH = Path(os.environ.get("DTI_LOG_PATH", ROOT / "logs" / "app.log"))
+LOGGER = logging.getLogger("dti.app")
+
+
+def _configure_logging():
+    LOGGER.setLevel(logging.INFO)
+    if LOGGER.handlers:
+        return
+    formatter = logging.Formatter("%(asctime)s %(levelname)s %(message)s")
+    try:
+        LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+        file_handler = logging.FileHandler(LOG_PATH, encoding="utf-8")
+    except OSError:
+        # A read-only checkout still runs; it just keeps the log on the console.
+        file_handler = None
+    else:
+        file_handler.setFormatter(formatter)
+        LOGGER.addHandler(file_handler)
+    console = logging.StreamHandler()
+    console.setFormatter(formatter)
+    LOGGER.addHandler(console)
+
+
+_configure_logging()
+
+
+def _short(value, limit=120):
+    """Describe one handler argument without dumping a whole graph or structure."""
+    try:
+        text = repr(value)
+    except Exception:  # noqa: BLE001 - a broken __repr__ must not hide the real failure
+        return f"<unprintable {type(value).__name__}>"
+    return text if len(text) <= limit else text[:limit] + f"…({len(text)} chars)"
+
+
+def guarded(label):
+    """Log an unexpected handler failure with a code, and show that code to the user.
+
+    gr.Error messages are written on purpose, so they pass through untouched.
+    """
+    def decorate(function):
+        @wraps(function)
+        def wrapper(*args, **kwargs):
+            try:
+                return function(*args, **kwargs)
+            except gr.Error:
+                raise
+            except BaseException as error:
+                code = uuid.uuid4().hex[:8]
+                LOGGER.exception("handler %s failed [%s] args=%s", label, code,
+                                 ", ".join(_short(argument) for argument in args))
+                raise gr.Error(
+                    f"{label} failed unexpectedly — error code {code}. "
+                    f"Send this code along with {LOG_PATH.name}; the traceback is in it."
+                ) from error
+        return wrapper
+    return decorate
 
 from utils.xai import (  # noqa: E402
     DTI,
@@ -565,6 +628,7 @@ def _candidate_choices(entries, entity):
     return choices
 
 
+@guarded("Drug search")
 def find_drugs_by_name(name):
     """List compound candidates by name or CID, offline index first."""
     query = str(name or "").strip()
@@ -594,6 +658,7 @@ def find_drugs_by_name(name):
     return gr.update(choices=choices, value=None), note
 
 
+@guarded("Protein search")
 def find_proteins_by_name(name, organism):
     """Show names, species and graph availability before choosing a target."""
     query = str(name or "").strip()
@@ -733,6 +798,7 @@ def show_pair_attribution(drug_id, protein_id, sequence, n_steps, state, chain, 
     return _show_scores_with_lookup(drug_id, protein_id, sequence, n_steps, state, chain, automatic, "ig")
 
 
+@guarded("Clearing the residue overlay")
 def clear_residue_overlay(active, state, ligand_id, cutoff, show_labels,
                           drug_id, protein_id, chain, sequence):
     if not active:
@@ -870,6 +936,7 @@ def show_protein_and_drug(drug_id, protein_id, smiles, sequence, state, chain, a
     return "No 3D coordinates are available for these inputs.", "\n\n".join(html.escape(message) for message in problems)
 
 
+@guarded("Clearing the drug 3D view")
 def clear_drug_3d(active, drug_id, protein_id, smiles):
     """Clear the drug view when its input identifiers or source SMILES change."""
     key = [str(drug_id or "").strip(), str(protein_id or "").strip(), str(smiles or "").strip()]
@@ -1201,11 +1268,15 @@ with gr.Blocks(title="DTI Predictor") as demo:
                 trigger(find_proteins_by_name, [protein_name_input, species_input],
                         [protein_matches, protein_search_note],
                         concurrency_limit=1, concurrency_id="molecular_preview")
-            drug_matches.input(lambda identity: identity or "", [drug_matches], [drug_input], queue=False)
-            protein_matches.input(lambda identity: identity or "", [protein_matches], [protein_input], queue=False)
-            drug_input.change(lambda identity: _selection_note(identity, "drug"),
+            drug_matches.input(guarded("Choosing a drug")(lambda identity: identity or ""),
+                               [drug_matches], [drug_input], queue=False)
+            protein_matches.input(guarded("Choosing a protein")(lambda identity: identity or ""),
+                                  [protein_matches], [protein_input], queue=False)
+            drug_input.change(guarded("Reading the drug selection")(
+                                  lambda identity: _selection_note(identity, "drug")),
                               [drug_input], [drug_selection_note], queue=False)
-            protein_input.change(lambda identity: _selection_note(identity, "protein"),
+            protein_input.change(guarded("Reading the protein selection")(
+                                     lambda identity: _selection_note(identity, "protein")),
                                  [protein_input], [protein_selection_note], queue=False)
             drug_name_input.input(lambda: (gr.update(choices=[], value=None), "Search again to update matches."),
                                   outputs=[drug_matches, drug_search_note], queue=False)

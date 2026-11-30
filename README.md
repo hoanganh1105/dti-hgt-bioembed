@@ -90,8 +90,8 @@ pip install -r requirements.txt
 
 ### Data
 
-\textit{Data and Code Availability:} Data is available at
-\url{https://drive.google.com/drive/folders/1d4Ee9IAGk-4gVcXtU3JU89pYprDfseQ2}.
+Data is available at:
+<https://drive.google.com/drive/folders/1d4Ee9IAGk-4gVcXtU3JU89pYprDfseQ2>
 
 `data/processed/real_hetero_data.pt` (~35 MB) is the built graph; `entity_mappings.json`
 and `entity_names.json` are tracked, the graph tensor is not (see `.gitignore`). Without it

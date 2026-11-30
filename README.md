@@ -72,7 +72,6 @@ dti-hgt-bioembed/
 ├── app/app.py                    # Gradio demo (prediction + XAI + 3D viewer)
 ├── scripts/analyze_graph.py      # graph statistics report
 ├── checkpoints/                  # 24 tracked checkpoints: {hgt,mlp} × 3 splits × 4 decoders
-├── data/{raw,processed,dummy}/
 └── requirements.txt  LICENSE  README.md
 ```
 
@@ -90,6 +89,9 @@ pip install -r requirements.txt
 > `pip install -r requirements.txt`.
 
 ### Data
+
+\textit{Data and Code Availability:} Data is available at
+\url{https://drive.google.com/drive/folders/1d4Ee9IAGk-4gVcXtU3JU89pYprDfseQ2}.
 
 `data/processed/real_hetero_data.pt` (~35 MB) is the built graph; `entity_mappings.json`
 and `entity_names.json` are tracked, the graph tensor is not (see `.gitignore`). Without it
